@@ -1,0 +1,22 @@
+# services/parser-py — parser dem (Python)
+
+Zamienia demo CS2 na pliki Parquet zgodne z `contracts/`. Działa jako CLI (`parse demo.dem`)
+i jako worker czytający stream `parse` z Redisa.
+
+## Zasady
+
+- Biblioteka: `demoparser2` (rdzeń w Rust). Dane od razu do Polars/pyarrow, bez pandas.
+- Odfiltruj rozgrzewkę i rundę nożową; rundy numerujemy od 1.
+- Ticki zapisuj co 8. tick (64 → 8 Hz). Granaty zapisuj w pełnej rozdzielczości.
+- Jeden mecz = jeden katalog: `matches/{match_id}/{grenades,rounds,players,ticks}.parquet`.
+- Po zapisie: opublikuj `demo_parsed` (XADD), potem XACK zadania `parse`. Kolejność ma znaczenie:
+  nie potwierdzaj zadania, zanim pliki nie są zapisane.
+- Błąd parsowania ustawia status `failed` z czytelnym komunikatem i nie zatrzymuje workera.
+- Parser nie liczy metryk. Wyciąga i normalizuje dane, nic więcej.
+
+## Testy
+
+- Fixtures: własne krótkie dema z `tests/fixtures/` (kilka MB). Do każdego dema jest plik
+  `*.expected.json` z oczekiwanymi wartościami (liczba rund, liczba i typy granatów).
+- Testy kontraktowe walidują każdy wygenerowany plik ze schematem w `contracts/`.
+- Zapisz czas i pamięć parsowania w `docs/benchmarks.md`: to punkt odniesienia dla fazy 6.

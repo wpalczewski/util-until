@@ -1,0 +1,26 @@
+# Secrets — only .env.example belongs in the repo
+.env
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# CS2 demos — never commit them, except small fixtures (< 10 MB)
+*.dem
+*.dem.gz
+*.dem.zst
+!tests/fixtures/*.dem
+!tests/fixtures/*.dem.gz
+!tests/fixtures/*.dem.zst
+
+# Parser output
+*.parquet
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/
