@@ -36,7 +36,7 @@ Właściciel projektu uczy się tych technologii. Najważniejsza zasada: **on ma
 ## Architektura
 
 ```
-Next.js (web) ──HTTP──> FastAPI (api) ──> MinIO (dema, Parquet)
+Next.js (web) ──HTTP──> FastAPI (api) ──> S3/RustFS (dema, Parquet)
                              │         └─> PostgreSQL (metadane, wyniki)
                              └─XADD──> Redis Streams
                                          ├─ stream "parse"       → parser worker (Python, w fazie 6 też Go)
@@ -56,7 +56,7 @@ Next.js (web) ──HTTP──> FastAPI (api) ──> MinIO (dema, Parquet)
 | Parser v2 (faza 6) | Go, demoinfocs-golang v5 |
 | API | FastAPI, Pydantic v2, SQLAlchemy 2, Alembic |
 | Kolejka | Redis Streams (XADD / XREADGROUP / XACK), bez arq/Celery |
-| Dane | PostgreSQL (metadane), MinIO/S3 (pliki), Parquet + DuckDB (analityka) |
+| Dane | PostgreSQL (metadane), S3 przez RustFS (pliki), Parquet + DuckDB (analityka) |
 | ML | scikit-learn (DBSCAN/HDBSCAN) |
 | Frontend | Next.js, TypeScript, Canvas |
 | Infra | Docker Compose, GitHub Actions |
@@ -77,7 +77,9 @@ docs/             architektura, ADR, metryki, devlog, notatki z nauki
 ## Komendy
 
 ```bash
-docker compose up -d              # Postgres, Redis, MinIO
+cp .env.example .env              # raz, lokalna konfiguracja
+docker compose up -d --wait       # Postgres, Redis, RustFS (S3); czeka na healthchecki
+docker compose down               # zatrzymanie (dane zostają w wolumenach)
 uv sync                           # zależności Pythona (w katalogu serwisu)
 uv run pytest                     # testy
 uv run ruff check . && uv run ruff format .
@@ -98,7 +100,7 @@ Gdy dodasz nową komendę (migracje, uruchomienie workera), dopisz ją tutaj.
 
 1. **Nie zmieniaj schematu w `contracts/` bez podbicia `schema_version`** i aktualizacji testów kontraktowych.
 2. **Nie commituj dem.** Wyjątek: `tests/fixtures/` i tylko pliki poniżej 10 MB.
-3. **Nie kasuj surowych dem po parsowaniu.** Retencja jest ustawiana w MinIO (30 dni dla dem graczy).
+3. **Nie kasuj surowych dem po parsowaniu.** Retencja jest ustawiana w magazynie S3 (lifecycle bucketu) (30 dni dla dem graczy).
 4. **Nie wymyślaj liczb ani faktów o CS2** (czas trwania smoke'a, promienie, współrzędne). Bierz je z dema albo z danych mapy; jeśli nie wiesz, napisz to.
 5. **Każda zmiana zachowania systemu zmienia też dokumentację** (sekcja niżej).
 6. Nie dodawaj LLM-ów, Kubernetesa, mikroserwisów ani ClickHouse'a, dopóki roadmapa tego nie przewiduje.

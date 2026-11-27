@@ -4,7 +4,7 @@ Skrót roadmapy dla agentów i dla ciebie. Pełna wersja z uzasadnieniami: dokum
 Fazę zamykasz dopiero, gdy cała jej lista Definition of Done jest odhaczona. Ok. 19 tygodni przy 10–15 h/tydzień.
 
 ## Faza 0 — Fundament (tydz. 1)
-Monorepo, uv, ruff, pytest, pre-commit, Docker Compose (Postgres, Redis, MinIO), GitHub Actions, notebook z pierwszym demem.
+Monorepo, uv, ruff, pytest, pre-commit, Docker Compose (Postgres, Redis, RustFS jako S3), GitHub Actions, notebook z pierwszym demem.
 - [ ] `docker compose up` stawia środowisko
 - [ ] CI zielone
 - [ ] README + ADR-0001 „Monorepo i Python na start”
@@ -17,7 +17,7 @@ CLI `parse demo.dem` → Parquet; schematy w `contracts/` z `schema_version`; st
 - [ ] ADR-0002 „Parquet jako kontrakt”
 
 ## Faza 2 — Backend i kolejka (tyg. 4–5)
-FastAPI upload, MinIO, Redis Streams (consumer groups, ack, retry), Postgres + Alembic, statusy.
+FastAPI upload, S3 (RustFS), Redis Streams (consumer groups, ack, retry), Postgres + Alembic, statusy.
 - [ ] Upload kończy się statusem `done`
 - [ ] Uszkodzone demo → `failed`, worker działa dalej
 - [ ] Testy integracyjne
