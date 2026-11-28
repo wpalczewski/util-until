@@ -1,7 +1,8 @@
 # services/analytics — metryki i klasteryzacja
 
 Worker czytający stream `demo_parsed`: liczy metryki granatów w DuckDB na plikach Parquet
-i zapisuje wyniki w Postgresie. W fazie 5 dochodzi klasteryzacja line-upów profów.
+i zapisuje wyniki w Postgresie. W fazie 4 także heatmapy pozycji, w fazie 5 klasteryzacja line-upów profów,
+w fazie 6 rozpoznawanie zagrywek i execów.
 
 ## Zasady
 

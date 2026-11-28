@@ -19,4 +19,4 @@ i jako worker czytający stream `parse` z Redisa.
 - Fixtures: własne krótkie dema z `tests/fixtures/` (kilka MB). Do każdego dema jest plik
   `*.expected.json` z oczekiwanymi wartościami (liczba rund, liczba i typy granatów).
 - Testy kontraktowe walidują każdy wygenerowany plik ze schematem w `contracts/`.
-- Zapisz czas i pamięć parsowania w `docs/benchmarks.md`: to punkt odniesienia dla fazy 6.
+- Zapisz czas i pamięć parsowania w `docs/benchmarks.md`: to punkt odniesienia dla fazy 7 (parser w Go).

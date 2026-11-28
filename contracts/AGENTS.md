@@ -5,7 +5,7 @@ i API muszą być zgodne z tymi plikami. Testy kontraktowe sprawdzają to automa
 
 ## Zawartość
 
-- `parquet/*.schema.json`: schemat każdego pliku Parquet (`grenades`, `rounds`, `players`, `ticks`): kolumny, typy, jednostki, nullable.
+- `parquet/*.schema.json`: schemat każdego pliku Parquet (`grenades`, `rounds`, `players`, `ticks`, `events`): kolumny, typy, jednostki, nullable.
 - `messages/*.schema.json`: format wiadomości w Redis Streams (`parse`, `demo_parsed`) jako JSON Schema.
 - `CHANGELOG.md`: historia wersji schematu.
 
@@ -21,6 +21,12 @@ i API muszą być zgodne z tymi plikami. Testy kontraktowe sprawdzają to automa
 Poza pozycją rzutu, kątami (`pitch`, `yaw`), trajektorią i punktem detonacji zapisujemy stan gracza
 w chwili rzutu: `vel_x`, `vel_y`, `vel_z`, `is_ducking`, `is_airborne`. Bez nich nie da się w fazie 5
 odróżnić jump-throwa od rzutu z miejsca.
+
+## Wymagane kolumny eventu (od v1)
+
+`events` to jeden plik na wszystkie typy eventów potrzebne radarowi (zabójstwa, bomba, start i koniec rundy).
+Minimum: `tick`, `round`, `event_type` oraz pozycje uczestników, gdy event ich ma (np. zabójca i ofiara),
+z `steamid` jako string. Kolumny specyficzne dla typu eventu są nullable.
 
 ## Wiadomości w kolejce
 

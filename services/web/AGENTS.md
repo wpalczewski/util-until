@@ -1,6 +1,6 @@
 # services/web — Next.js
 
-Upload dem, lista meczów i mapa radaru Mirage z granatami.
+Upload dem, lista meczów i radar rundy na Mirage: granaty (rzut → lądowanie), zabójstwa, bomba, pozycje graczy.
 
 ## Zasady
 

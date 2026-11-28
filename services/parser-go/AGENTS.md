@@ -1,4 +1,4 @@
-# services/parser-go — parser dem (Go), faza 6
+# services/parser-go — parser dem (Go), faza 7
 
 Druga implementacja parsera, tworzona jako **uczciwy eksperyment porównawczy** z `parser-py`.
 Wynik nie jest z góry założony: demoparser2 ma rdzeń w Rust i może być szybszy.
@@ -11,7 +11,7 @@ Wynik nie jest z góry założony: demoparser2 ma rdzeń w Rust i może być szy
 - Wybór parsera przez zmienną środowiskową, np. `PARSER_IMPL=py|go`.
 - Idiomatyczne Go: jawna obsługa błędów, `context.Context`, bez paniki w ścieżce zadania.
 
-## Benchmark (wynik w README i ADR-0005)
+## Benchmark (wynik w README i w ADR z decyzją)
 
 Mierzymy na tych samych demach: czas parsowania, szczytową pamięć RAM, rozmiar obrazu Dockera
 i przepustowość przy 10 demach naraz. Kryteria wyboru zapisz w ADR **przed** pomiarem.
