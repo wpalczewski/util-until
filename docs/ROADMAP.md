@@ -14,14 +14,14 @@ CLI `parse demo.dem` → Parquet; schematy w `contracts/` z `schema_version`; st
 - [ ] Demo Mirage parsuje się w całości
 - [ ] Testy kontraktowe
 - [ ] Zmierzony czas i pamięć (punkt odniesienia)
-- [ ] ADR-0002 „Parquet jako kontrakt”
+- [ ] ADR-0003 „Parquet jako kontrakt”
 
 ## Faza 2 — Backend i kolejka (tyg. 4–5)
 FastAPI upload, S3 (RustFS), Redis Streams (consumer groups, ack, retry), Postgres + Alembic, statusy.
 - [ ] Upload kończy się statusem `done`
 - [ ] Uszkodzone demo → `failed`, worker działa dalej
 - [ ] Testy integracyjne
-- [ ] ADR-0003 „Redis Streams zamiast arq”
+- [ ] ADR-0004 „Redis Streams zamiast arq”
 - [ ] Wysłany wniosek o FACEIT Downloads API
 
 ## Faza 3 — Mapa granatów, MVP (tyg. 6–8)
@@ -44,7 +44,7 @@ Worker na `demo_parsed`, DuckDB: flashe, niewykorzystane granaty, obrażenia, ek
 ## Faza 6 — Parser w Go, eksperyment (tyg. 15–17)
 demoinfocs-golang v5, te same testy kontraktowe, benchmark Rust vs Go.
 - [ ] Oba parsery przechodzą te same testy
-- [ ] Benchmark w README + ADR-0004 z decyzją
+- [ ] Benchmark w README + ADR-0005 z decyzją
 
 ## Faza 7 — Wdrożenie i monitoring (tyg. 18–19)
 VPS, Caddy + HTTPS, deploy z CI, Prometheus + Grafana, backupy, retencja, strona demo.
