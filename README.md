@@ -1,9 +1,10 @@
 # CS2 Utility Lab
 
-Platforma do analizy granatów (utility) z dem Counter-Strike 2. Wrzucasz demo, system wyciąga
-wszystkie granaty, liczy metryki i porównuje rzuty z line-upami zawodowców.
+Tania platforma analityczna dem Counter-Strike 2 dla drużyn tier 3 i dla graczy, którzy chcą uczyć się
+granatów zawodowców: skąd i gdzie lecą, do jakich zagrywek i execów. Granaty to rdzeń; obok nich
+rundy, gracze, eventy i heatmapy ([ADR-0003](docs/adr/0003-zakres-platforma-analityczna.md)).
 
-**Zakres MVP:** ręczny upload, jedna mapa (de_mirage), tylko granaty.
+**Zakres MVP:** ręczny upload, jedna mapa (de_mirage), radar rundy: gracze, eventy i granaty.
 **Status:** Faza 0 — fundament ([roadmapa](docs/ROADMAP.md)).
 
 ## Architektura

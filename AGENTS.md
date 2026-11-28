@@ -5,9 +5,10 @@ Pliki `AGENTS.md` w podkatalogach `services/*` i `contracts/` doprecyzowują zas
 
 ## Czym jest projekt
 
-Platforma do analizy granatów (utility) z dem Counter-Strike 2. Użytkownik wrzuca demo,
-system wyciąga wszystkie granaty, liczy metryki i porównuje rzuty z line-upami zawodowców.
-Zakres MVP: **ręczny upload, jedna mapa (de_mirage), tylko granaty.**
+Tania platforma analityczna dem Counter-Strike 2 dla drużyn tier 3 i dla graczy, którzy chcą uczyć się
+granatów zawodowców w kontekście zagrywek i execów. Granaty (utility) to najbardziej rozbudowana sekcja;
+obok nich: rundy, gracze, eventy, heatmapy. Zakres i uzasadnienie: `docs/adr/0003-zakres-platforma-analityczna.md`.
+Zakres MVP: **ręczny upload, jedna mapa (de_mirage), radar rundy: gracze, eventy i granaty (skąd i gdzie wylądował).**
 
 To projekt do nauki i do portfolio jednego programisty. Kod ma być czytelny i zrozumiały,
 a nie sprytny.
@@ -39,7 +40,7 @@ Właściciel projektu uczy się tych technologii. Najważniejsza zasada: **on ma
 Next.js (web) ──HTTP──> FastAPI (api) ──> S3/RustFS (dema, Parquet)
                              │         └─> PostgreSQL (metadane, wyniki)
                              └─XADD──> Redis Streams
-                                         ├─ stream "parse"       → parser worker (Python, w fazie 6 też Go)
+                                         ├─ stream "parse"       → parser worker (Python, w fazie 7 też Go)
                                          └─ stream "demo_parsed" → analytics worker (DuckDB, scikit-learn)
 ```
 
@@ -53,7 +54,7 @@ Next.js (web) ──HTTP──> FastAPI (api) ──> S3/RustFS (dema, Parquet)
 | Część | Technologia |
 | --- | --- |
 | Parser v1 | Python, demoparser2 (rdzeń w Rust), Polars, pyarrow |
-| Parser v2 (faza 6) | Go, demoinfocs-golang v5 |
+| Parser v2 (faza 7) | Go, demoinfocs-golang v5 |
 | API | FastAPI, Pydantic v2, SQLAlchemy 2, Alembic |
 | Kolejka | Redis Streams (XADD / XREADGROUP / XACK), bez arq/Celery |
 | Dane | PostgreSQL (metadane), S3 przez RustFS (pliki), Parquet + DuckDB (analityka) |
@@ -67,7 +68,7 @@ Next.js (web) ──HTTP──> FastAPI (api) ──> S3/RustFS (dema, Parquet)
 contracts/        schematy Parquet i format wiadomości w kolejce (źródło prawdy)
 services/api/     FastAPI
 services/parser-py/
-services/parser-go/   (faza 6)
+services/parser-go/   (faza 7)
 services/analytics/
 services/web/     Next.js
 tests/fixtures/   małe dema testowe (kilka MB, nagrane samodzielnie)

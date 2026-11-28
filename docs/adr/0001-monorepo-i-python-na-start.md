@@ -31,4 +31,4 @@ pokrywają analitykę bez zmiany języka.
 - Jeden PR = kontrakt + kod + testy; jedno CI.
 - Każdy serwis ma osobny `uv.lock`, więc `uv sync` uruchamiamy w katalogu serwisu.
 - Wersję ruffa trzeba trzymać zgodną w `pyproject.toml` serwisów i w `.pre-commit-config.yaml`.
-- Wracamy do decyzji, gdy CI zacznie trwać > 10 min albo dojdzie Go (faza 6): wtedy filtr ścieżek w CI.
+- Wracamy do decyzji, gdy CI zacznie trwać > 10 min albo dojdzie Go (faza 7): wtedy filtr ścieżek w CI.
