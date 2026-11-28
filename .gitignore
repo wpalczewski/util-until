@@ -17,6 +17,9 @@ __pycache__/
 !tests/fixtures/*.dem.gz
 !tests/fixtures/*.dem.zst
 
+# Local data: demos (data/demos/) and parser output — never in git
+data/
+
 # Parser output
 *.parquet
 

@@ -40,6 +40,10 @@ uv run pytest
 uv run ruff check . && uv run ruff format .
 ```
 
+Eksploracja dema: wrzuć plik `.dem` do `data/demos/` (ignorowane przez git), potem w `services/parser-py`
+uruchom `uv sync --group notebook` i otwórz [`notebooks/01_first_demo.ipynb`](services/parser-py/notebooks/01_first_demo.ipynb).
+Inne demo: zmienna `DEMO_PATH`.
+
 Zatrzymanie: `docker compose down` (dane zostają w wolumenach; `down -v` je kasuje).
 
 ## Struktura
