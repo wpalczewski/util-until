@@ -85,7 +85,10 @@ uv run pytest                     # testy
 uv run ruff check . && uv run ruff format .
 uv tool install pre-commit && pre-commit install   # raz, hooki przy każdym commicie
 pre-commit run --all-files        # ręczne uruchomienie hooków
+uv sync --group notebook          # w services/parser-py: Jupyter kernel do notebooks/
 ```
+
+Dema trzymaj lokalnie w `data/demos/` (cały `data/` jest w `.gitignore`). Notebook czyta ścieżkę z `DEMO_PATH`.
 
 Gdy dodasz nową komendę (migracje, uruchomienie workera), dopisz ją tutaj.
 
