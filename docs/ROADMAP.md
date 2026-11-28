@@ -7,9 +7,9 @@ Numery ADR-ów nadajemy w chwili pisania, więc niżej są tylko tytuły.
 
 ## Faza 0 — Fundament (tydz. 1)
 Monorepo, uv, ruff, pytest, pre-commit, Docker Compose (Postgres, Redis, RustFS jako S3), GitHub Actions, notebook z pierwszym demem.
-- [ ] `docker compose up` stawia środowisko
-- [ ] CI zielone
-- [ ] README + ADR-0001 „Monorepo i Python na start”
+- [x] `docker compose up` stawia środowisko
+- [x] CI zielone
+- [x] README + ADR-0001 „Monorepo i Python na start”
 
 ## Faza 1 — Parser i kontrakt danych (tyg. 2–3)
 CLI `parse demo.dem` → Parquet; schematy w `contracts/` z `schema_version`; własne fixtures.
