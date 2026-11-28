@@ -83,6 +83,8 @@ docker compose down               # zatrzymanie (dane zostają w wolumenach)
 uv sync                           # zależności Pythona (w katalogu serwisu)
 uv run pytest                     # testy
 uv run ruff check . && uv run ruff format .
+uv tool install pre-commit && pre-commit install   # raz, hooki przy każdym commicie
+pre-commit run --all-files        # ręczne uruchomienie hooków
 ```
 
 Gdy dodasz nową komendę (migracje, uruchomienie workera), dopisz ją tutaj.

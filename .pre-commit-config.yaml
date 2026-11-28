@@ -1,0 +1,18 @@
+# Hooks run on `git commit`. Setup once: uv tool install pre-commit && pre-commit install
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.6 # keep in sync with ruff in services/*/pyproject.toml
+    hooks:
+      - id: ruff-check
+        args: [--fix]
+      - id: ruff-format
+
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      # Enforces "no demos in the repo": blocks any file over 10 MB.
+      - id: check-added-large-files
+        args: [--maxkb=10240]
+      - id: check-yaml
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
