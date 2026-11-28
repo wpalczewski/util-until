@@ -14,7 +14,8 @@ jobs:
         working-directory: services/parser-py
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10
+      # setup-uv publishes only full version tags (no floating v10 tag)
+      - uses: astral-sh/setup-uv@v10.4.0
       # --locked fails if uv.lock is out of date with pyproject.toml
       - run: uv sync --locked
       - run: uv run ruff check .
