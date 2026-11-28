@@ -1,0 +1,8 @@
+# Shared ruff config for every Python service in the monorepo.
+# Ruff finds this file by walking up from the service directory.
+target-version = "py312"
+line-length = 100
+
+[lint]
+# E/W: pycodestyle, F: pyflakes, I: import sorting, B: bugbear, UP: pyupgrade
+select = ["E", "W", "F", "I", "B", "UP"]
