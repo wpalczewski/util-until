@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  parser-py:
+    name: parser-py (lint + tests)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/parser-py
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
+      # --locked fails if uv.lock is out of date with pyproject.toml
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run pytest
+
+  infra:
+    name: docker compose (healthchecks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: cp .env.example .env
+      # --wait returns only when every service reports healthy (or fails)
+      - run: docker compose up -d --wait --wait-timeout 120
+      - if: failure()
+        run: docker compose logs
+      - run: docker compose down -v
