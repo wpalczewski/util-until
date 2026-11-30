@@ -1,0 +1,50 @@
+"""End-to-end check on a real pro demo. Skipped when the demo is not available (e.g. in CI).
+
+Expected values were counted from the demo's own grenade_thrown events
+(see notebooks/01_first_demo.ipynb). Replace with tests/fixtures once our own short demo exists.
+"""
+
+import os
+from pathlib import Path
+
+import pytest
+
+from parser_py.cli import main
+from parser_py.contract import check_file, load_schema
+
+REPO_ROOT = Path(__file__).resolve().parents[3]
+DEMO = Path(os.environ.get("DEMO_PATH", REPO_ROOT / "data/demos/vitality-vs-mouz-m1-mirage.dem"))
+
+pytestmark = pytest.mark.skipif(not DEMO.exists(), reason=f"demo not found: {DEMO}")
+
+
+@pytest.fixture(scope="module")
+def match_dir(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    out = tmp_path_factory.mktemp("matches")
+    assert main([str(DEMO), "--out", str(out), "--match-id", "m1"]) == 0
+    return out / "m1"
+
+
+def test_files_match_contract(match_dir: Path) -> None:
+    for name in ("grenades", "grenade_paths"):
+        assert check_file(match_dir / f"{name}.parquet", load_schema(name)) == []
+
+
+def test_every_grenade_thrown_event_becomes_one_grenade(match_dir: Path) -> None:
+    import polars as pl
+
+    grenades = pl.read_parquet(match_dir / "grenades.parquet")
+    counts = dict(grenades["grenade_type"].value_counts().rows())
+
+    assert counts == {"flash": 137, "smoke": 136, "he": 91, "incendiary": 59, "molotov": 41}
+
+
+def test_smoke_he_flash_always_detonate(match_dir: Path) -> None:
+    import polars as pl
+
+    grenades = pl.read_parquet(match_dir / "grenades.parquet")
+    undetonated = grenades.filter(
+        pl.col("grenade_type").is_in(["smoke", "he", "flash"]) & pl.col("detonate_tick").is_null()
+    )
+
+    assert undetonated.height == 0

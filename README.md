@@ -45,6 +45,15 @@ Eksploracja dema: wrzuć plik `.dem` do `data/demos/` (ignorowane przez git), po
 uruchom `uv sync --group notebook` i otwórz [`notebooks/01_first_demo.ipynb`](services/parser-py/notebooks/01_first_demo.ipynb).
 Inne demo: zmienna `DEMO_PATH`.
 
+Parsowanie dema do Parquet (w `services/parser-py`):
+
+```bash
+uv run parse ../../data/demos/X.dem --out ../../data/matches
+```
+
+Powstaje `data/matches/X/grenades.parquet` i `grenade_paths.parquet` (kontrakt: [`contracts/`](contracts/)).
+Test end-to-end na prawdziwym demie uruchamia się tylko, gdy demo jest w `data/demos/` (albo w `DEMO_PATH`).
+
 Zatrzymanie: `docker compose down` (dane zostają w wolumenach; `down -v` je kasuje).
 
 ## Struktura

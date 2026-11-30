@@ -1,0 +1,28 @@
+{
+  "name": "grenades",
+  "schema_version": "1",
+  "description": "One row per thrown grenade (smoke, flash, HE, molotov, incendiary).",
+  "columns": [
+    {"name": "grenade_id", "type": "int32", "nullable": false, "unit": null, "description": "Id unique within the match, 1..N ordered by throw_tick."},
+    {"name": "grenade_type", "type": "string", "nullable": false, "unit": null, "description": "smoke | flash | he | molotov | incendiary."},
+    {"name": "thrower_steamid", "type": "string", "nullable": false, "unit": null, "description": "SteamID64 of the thrower, as a string."},
+    {"name": "thrower_name", "type": "string", "nullable": false, "unit": null, "description": "Player name at the time of the throw."},
+    {"name": "throw_tick", "type": "int32", "nullable": false, "unit": "tick", "description": "Tick of the grenade_thrown event (equals the projectile's first tick)."},
+    {"name": "throw_x", "type": "float32", "nullable": true, "unit": "game units", "description": "Thrower origin X at throw_tick."},
+    {"name": "throw_y", "type": "float32", "nullable": true, "unit": "game units", "description": "Thrower origin Y at throw_tick."},
+    {"name": "throw_z", "type": "float32", "nullable": true, "unit": "game units", "description": "Thrower origin Z at throw_tick."},
+    {"name": "pitch", "type": "float32", "nullable": true, "unit": "degrees", "description": "View pitch at throw_tick."},
+    {"name": "yaw", "type": "float32", "nullable": true, "unit": "degrees", "description": "View yaw at throw_tick."},
+    {"name": "vel_x", "type": "float32", "nullable": true, "unit": "game units per tick", "description": "throw_x minus thrower X one tick earlier."},
+    {"name": "vel_y", "type": "float32", "nullable": true, "unit": "game units per tick", "description": "throw_y minus thrower Y one tick earlier."},
+    {"name": "vel_z", "type": "float32", "nullable": true, "unit": "game units per tick", "description": "throw_z minus thrower Z one tick earlier."},
+    {"name": "duck_amount", "type": "float32", "nullable": true, "unit": "0..1", "description": "Raw duck_amount prop at throw_tick."},
+    {"name": "is_ducking", "type": "bool", "nullable": true, "unit": null, "description": "Raw ducking prop at throw_tick. Meaning to verify with the fixture demo."},
+    {"name": "is_airborne", "type": "bool", "nullable": true, "unit": null, "description": "Raw is_airborne prop at throw_tick (jump-throw detection)."},
+    {"name": "detonate_tick", "type": "int32", "nullable": true, "unit": "tick", "description": "Tick of the detonation event (inferno_startburn for molotov/incendiary). Null if it never detonated."},
+    {"name": "detonate_x", "type": "float32", "nullable": true, "unit": "game units", "description": "Detonation X from the event."},
+    {"name": "detonate_y", "type": "float32", "nullable": true, "unit": "game units", "description": "Detonation Y from the event."},
+    {"name": "detonate_z", "type": "float32", "nullable": true, "unit": "game units", "description": "Detonation Z from the event."},
+    {"name": "projectile_end_tick", "type": "int32", "nullable": false, "unit": "tick", "description": "Last tick the projectile entity exists (a smoke projectile outlives its detonation)."}
+  ]
+}

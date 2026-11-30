@@ -1,0 +1,12 @@
+{
+  "name": "grenade_paths",
+  "schema_version": "1",
+  "description": "Grenade trajectories: one row per grenade per tick while the projectile exists.",
+  "columns": [
+    {"name": "grenade_id", "type": "int32", "nullable": false, "unit": null, "description": "References grenades.grenade_id."},
+    {"name": "tick", "type": "int32", "nullable": false, "unit": "tick", "description": "Demo tick."},
+    {"name": "x", "type": "float32", "nullable": false, "unit": "game units", "description": "Projectile X."},
+    {"name": "y", "type": "float32", "nullable": false, "unit": "game units", "description": "Projectile Y."},
+    {"name": "z", "type": "float32", "nullable": false, "unit": "game units", "description": "Projectile Z."}
+  ]
+}
