@@ -8,7 +8,9 @@ i jako worker czytający stream `parse` z Redisa.
 - Biblioteka: `demoparser2` (rdzeń w Rust). Dane od razu do Polars/pyarrow, bez pandas.
 - Odfiltruj rozgrzewkę i rundę nożową; rundy numerujemy od 1.
 - Ticki zapisuj co 8. tick (64 → 8 Hz). Granaty zapisuj w pełnej rozdzielczości.
-- Jeden mecz = jeden katalog: `matches/{match_id}/{grenades,rounds,players,ticks}.parquet`.
+- Jeden mecz = jeden katalog: `matches/{match_id}/{grenades,grenade_paths,rounds,players,ticks,events}.parquet`
+  (lokalnie `data/matches/`).
+- Zgodność z kontraktem pilnuje `parser_py.contract` (`write_parquet` przy zapisie, `check_file` w testach).
 - Po zapisie: opublikuj `demo_parsed` (XADD), potem XACK zadania `parse`. Kolejność ma znaczenie:
   nie potwierdzaj zadania, zanim pliki nie są zapisane.
 - Błąd parsowania ustawia status `failed` z czytelnym komunikatem i nie zatrzymuje workera.

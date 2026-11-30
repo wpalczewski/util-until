@@ -2,6 +2,8 @@
 # Ruff finds this file by walking up from the service directory.
 target-version = "py312"
 line-length = 100
+# Where our own packages live, so imports of them are sorted as first-party.
+src = ["services/*/src"]
 
 [lint]
 # E/W: pycodestyle, F: pyflakes, I: import sorting, B: bugbear, UP: pyupgrade

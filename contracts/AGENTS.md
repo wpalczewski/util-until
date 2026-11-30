@@ -5,7 +5,8 @@ i API muszą być zgodne z tymi plikami. Testy kontraktowe sprawdzają to automa
 
 ## Zawartość
 
-- `parquet/*.schema.json`: schemat każdego pliku Parquet (`grenades`, `rounds`, `players`, `ticks`, `events`): kolumny, typy, jednostki, nullable.
+- `parquet/*.schema.json`: schemat każdego pliku Parquet (`grenades`, `grenade_paths`, `rounds`, `players`, `ticks`, `events`): kolumny, typy, jednostki, nullable.
+  Format: `name`, `schema_version` i lista `columns` (`name`, `type`: int32 | float32 | string | bool, `nullable`, `unit`, `description`).
 - `messages/*.schema.json`: format wiadomości w Redis Streams (`parse`, `demo_parsed`) jako JSON Schema.
 - `CHANGELOG.md`: historia wersji schematu.
 
@@ -21,6 +22,13 @@ i API muszą być zgodne z tymi plikami. Testy kontraktowe sprawdzają to automa
 Poza pozycją rzutu, kątami (`pitch`, `yaw`), trajektorią i punktem detonacji zapisujemy stan gracza
 w chwili rzutu: `vel_x`, `vel_y`, `vel_z`, `is_ducking`, `is_airborne`. Bez nich nie da się w fazie 5
 odróżnić jump-throwa od rzutu z miejsca.
+
+- Rzut identyfikuje id encji pocisku + nieprzerwany ciąg ticków (silnik używa ponownie tych samych id).
+- Prędkość to różnica pozycji względem poprzedniego ticku (jednostki gry na tick), bo propy `velocity_*`
+  z demoparser2 są niewiarygodne.
+- `is_ducking` to surowy prop `ducking`; obok zapisujemy `duck_amount` (0–1), dopóki demo testowe nie pokaże,
+  która wartość oznacza rzut z kucnięcia.
+- Trajektoria jest w osobnym pliku `grenade_paths` (jeden wiersz na granat na tick).
 
 ## Wymagane kolumny eventu (od v1)
 
