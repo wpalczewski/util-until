@@ -5,7 +5,7 @@ granatów zawodowców: skąd i gdzie lecą, do jakich zagrywek i execów. Granat
 rundy, gracze, eventy i heatmapy ([ADR-0003](docs/adr/0003-zakres-platforma-analityczna.md)).
 
 **Zakres MVP:** ręczny upload, jedna mapa (de_mirage), radar rundy: gracze, eventy i granaty.
-**Status:** Faza 0 — fundament ([roadmapa](docs/ROADMAP.md)).
+**Status:** Faza 1 — parser i kontrakt danych ([roadmapa](docs/ROADMAP.md)).
 
 ## Architektura
 

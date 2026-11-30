@@ -15,7 +15,7 @@ a nie sprytny.
 
 ## Aktualna faza
 
-> **Faza 0 — Fundament** (aktualizuj tę linię przy zmianie fazy)
+> **Faza 1 — Parser i kontrakt danych** (aktualizuj tę linię przy zmianie fazy)
 
 Pełna roadmapa: `docs/ROADMAP.md`. **Nie implementuj funkcji z przyszłych faz**, nawet jeśli
 wydają się „przy okazji”. Pomysły spoza fazy dopisz do sekcji „Potem” w roadmapie.

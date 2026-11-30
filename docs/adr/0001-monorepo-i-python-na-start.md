@@ -1,6 +1,6 @@
 # ADR-0001: Monorepo i Python na start
 
-- **Status:** proponowana
+- **Status:** przyjęta
 - **Data:** 2026-11-28
 - **Faza:** 0
 
