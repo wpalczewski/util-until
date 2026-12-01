@@ -19,7 +19,7 @@ Pliki: `rounds`, `players`, `ticks` (pozycje graczy co 8. tick), `events` (zabó
 - [x] Liczba rzutów zgadza się z eventem `grenade_thrown` (rozbieżność z notebooka 01 wyjaśniona)
 - [x] Testy kontraktowe
 - [x] Zmierzony czas i pamięć (punkt odniesienia, `docs/benchmarks.md`)
-- [ ] ADR „Parquet jako kontrakt” (ADR-0004, do przyjęcia)
+- [x] ADR „Parquet jako kontrakt” (ADR-0004)
 - [ ] Własne demo testowe w `tests/fixtures/` z `*.expected.json`
 
 ## Faza 2 — Backend i kolejka (tyg. 4–5)

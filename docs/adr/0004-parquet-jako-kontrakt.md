@@ -1,6 +1,6 @@
 # ADR-0004: Parquet jako kontrakt między parserem a resztą systemu
 
-- **Status:** proponowana
+- **Status:** przyjęta
 - **Data:** 2026-12-01
 - **Faza:** 1
 
