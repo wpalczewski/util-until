@@ -10,3 +10,4 @@ parserem ich nie czyta. Od fazy 2 każda zmiana wymaga nowej wersji.
 - `grenade_paths`: trajektorie, jeden wiersz na granat na tick.
 - `rounds`: jeden wiersz na rundę (start, koniec freeze time, koniec, zwycięzca, powód).
 - `events`: zabójstwa i eventy bomby z pozycjami. `grenades` dostaje kolumnę `round`.
+- `players`: gracze z nazwą drużyny i stroną startową; `ticks`: pozycja, yaw, strona, życie co 8. tick od rundy 1.
