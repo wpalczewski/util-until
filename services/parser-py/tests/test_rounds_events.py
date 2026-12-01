@@ -1,0 +1,94 @@
+"""Unit tests for rounds and events on hand-made frames shaped like demoparser2 output."""
+
+import polars as pl
+
+from parser_py.events import build_bomb_events, build_kills
+from parser_py.rounds import assign_round, build_rounds
+
+
+def make_rounds() -> pl.DataFrame:
+    return build_rounds(
+        round_starts=pl.DataFrame({"round": [1, 1, 2], "tick": [0, 100, 400]}),
+        freeze_ends=pl.DataFrame({"tick": [150, 450]}),
+        round_ends=pl.DataFrame(
+            {
+                "round": [0, 1, 2],
+                "tick": [0, 300, 700],
+                "winner": [None, "T", "CT"],
+                "reason": [None, "ct_killed", "bomb_defused"],
+            }
+        ),
+        officially_ended=pl.DataFrame({"tick": [390]}),
+    )
+
+
+def test_rounds_drop_fake_round_zero_and_use_last_start() -> None:
+    rounds = make_rounds()
+
+    assert rounds.select("round", "start_tick", "end_tick", "winner").rows() == [
+        (1, 100, 300, "T"),
+        (2, 400, 700, "CT"),
+    ]
+
+
+def test_rounds_freeze_and_official_end_are_matched_per_round() -> None:
+    rounds = make_rounds()
+
+    assert rounds["freeze_end_tick"].to_list() == [150, 450]
+    assert rounds["official_end_tick"].to_list() == [390, None]
+
+
+def test_tick_after_round_end_still_belongs_to_that_round() -> None:
+    ticks = pl.DataFrame({"tick": [50, 120, 350, 800]})
+
+    result = assign_round(ticks, "tick", make_rounds())
+
+    assert result["round"].to_list() == [None, 1, 1, 2]
+
+
+def test_kill_maps_attacker_to_actor_and_user_to_victim() -> None:
+    deaths = pl.DataFrame(
+        {
+            "tick": [10],
+            "attacker_steamid": ["1"],
+            "attacker_name": ["a"],
+            "attacker_X": [1.0],
+            "attacker_Y": [2.0],
+            "attacker_Z": [3.0],
+            "user_steamid": ["2"],
+            "user_name": ["b"],
+            "user_X": [4.0],
+            "user_Y": [5.0],
+            "user_Z": [6.0],
+            "assister_steamid": [None],
+            "weapon": ["ak47"],
+            "headshot": [True],
+            "thrusmoke": [False],
+            "attackerblind": [False],
+            "assistedflash": [False],
+        }
+    )
+
+    row = build_kills(deaths).row(0, named=True)
+
+    assert row["event_type"] == "kill"
+    assert (row["actor_steamid"], row["actor_x"]) == ("1", 1.0)
+    assert (row["victim_steamid"], row["victim_z"]) == ("2", 6.0)
+
+
+def test_bomb_events_keep_their_type_and_site() -> None:
+    planted = pl.DataFrame(
+        {
+            "tick": [5],
+            "site": [407],
+            "user_steamid": ["1"],
+            "user_name": ["a"],
+            "user_X": [0.0],
+            "user_Y": [0.0],
+            "user_Z": [0.0],
+        }
+    )
+
+    result = build_bomb_events({"bomb_planted": planted, "bomb_defused": planted.clear()})
+
+    assert result.select("event_type", "bomb_site_id").rows() == [("bomb_planted", 407)]

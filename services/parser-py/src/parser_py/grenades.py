@@ -12,6 +12,8 @@ Facts this relies on (checked on a real Mirage demo, see notebooks/01_first_demo
 import polars as pl
 from demoparser2 import DemoParser
 
+from parser_py.demo_io import read_event
+
 # grenade_thrown "weapon" -> our grenade_type. Other weapons (e.g. decoy) are not extracted in v1.
 GRENADE_TYPES = {
     "smokegrenade": "smoke",
@@ -155,23 +157,20 @@ def build_paths(throws: pl.DataFrame, projectiles: pl.DataFrame) -> pl.DataFrame
     )
 
 
+EVENT_SCHEMA = {
+    "entityid": pl.Int32,
+    "tick": pl.Int32,
+    "user_steamid": pl.String,
+    "user_name": pl.String,
+    "weapon": pl.String,
+    "x": pl.Float32,
+    "y": pl.Float32,
+    "z": pl.Float32,
+}
+
+
 def _event(parser: DemoParser, name: str) -> pl.DataFrame:
-    """parse_event as Polars; demoparser2 returns an empty list when the event never happened."""
-    result = parser.parse_event(name)
-    if isinstance(result, list):
-        return pl.DataFrame(
-            schema={
-                "entityid": pl.Int32,
-                "tick": pl.Int32,
-                "user_steamid": pl.String,
-                "user_name": pl.String,
-                "weapon": pl.String,
-                "x": pl.Float32,
-                "y": pl.Float32,
-                "z": pl.Float32,
-            }
-        )
-    return pl.from_pandas(result)
+    return read_event(parser, name, EVENT_SCHEMA)
 
 
 def extract_grenades(parser: DemoParser) -> tuple[pl.DataFrame, pl.DataFrame]:

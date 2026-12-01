@@ -1,0 +1,14 @@
+{
+  "name": "rounds",
+  "schema_version": "1",
+  "description": "One row per played round (round_end rows with round >= 1).",
+  "columns": [
+    {"name": "round", "type": "int32", "nullable": false, "unit": null, "description": "Round number from 1."},
+    {"name": "start_tick", "type": "int32", "nullable": false, "unit": "tick", "description": "Last round_start event for this round."},
+    {"name": "freeze_end_tick", "type": "int32", "nullable": true, "unit": "tick", "description": "round_freeze_end between start and end of the round."},
+    {"name": "end_tick", "type": "int32", "nullable": false, "unit": "tick", "description": "round_end event."},
+    {"name": "official_end_tick", "type": "int32", "nullable": true, "unit": "tick", "description": "round_officially_ended after end_tick and before the next round ends. Null for the last round."},
+    {"name": "winner", "type": "string", "nullable": true, "unit": null, "description": "T | CT, from round_end."},
+    {"name": "reason", "type": "string", "nullable": true, "unit": null, "description": "Raw round_end reason (e.g. ct_killed, bomb_defused, time_ran_out)."}
+  ]
+}

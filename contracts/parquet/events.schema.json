@@ -1,0 +1,27 @@
+{
+  "name": "events",
+  "schema_version": "1",
+  "description": "Events shown on the radar: kills and bomb events. Round boundaries live in rounds.",
+  "columns": [
+    {"name": "tick", "type": "int32", "nullable": false, "unit": "tick", "description": "Event tick."},
+    {"name": "round", "type": "int32", "nullable": true, "unit": null, "description": "Round the tick falls into (start of the round until the next round starts). Null before round 1."},
+    {"name": "event_type", "type": "string", "nullable": false, "unit": null, "description": "kill | bomb_planted | bomb_defused | bomb_exploded."},
+    {"name": "actor_steamid", "type": "string", "nullable": true, "unit": null, "description": "Kill: attacker. Bomb: the event's user. Null e.g. for deaths without an attacker."},
+    {"name": "actor_name", "type": "string", "nullable": true, "unit": null, "description": "Name of the actor."},
+    {"name": "actor_x", "type": "float32", "nullable": true, "unit": "game units", "description": "Actor position X at the event tick (for bomb events: the player, not the bomb)."},
+    {"name": "actor_y", "type": "float32", "nullable": true, "unit": "game units", "description": "Actor position Y."},
+    {"name": "actor_z", "type": "float32", "nullable": true, "unit": "game units", "description": "Actor position Z."},
+    {"name": "victim_steamid", "type": "string", "nullable": true, "unit": null, "description": "Kill only: the player who died."},
+    {"name": "victim_name", "type": "string", "nullable": true, "unit": null, "description": "Kill only."},
+    {"name": "victim_x", "type": "float32", "nullable": true, "unit": "game units", "description": "Kill only: victim position X."},
+    {"name": "victim_y", "type": "float32", "nullable": true, "unit": "game units", "description": "Kill only: victim position Y."},
+    {"name": "victim_z", "type": "float32", "nullable": true, "unit": "game units", "description": "Kill only: victim position Z."},
+    {"name": "assister_steamid", "type": "string", "nullable": true, "unit": null, "description": "Kill only: assisting player, if any."},
+    {"name": "weapon", "type": "string", "nullable": true, "unit": null, "description": "Kill only: raw weapon name."},
+    {"name": "headshot", "type": "bool", "nullable": true, "unit": null, "description": "Kill only."},
+    {"name": "through_smoke", "type": "bool", "nullable": true, "unit": null, "description": "Kill only: raw thrusmoke flag."},
+    {"name": "attacker_blind", "type": "bool", "nullable": true, "unit": null, "description": "Kill only: raw attackerblind flag."},
+    {"name": "assisted_flash", "type": "bool", "nullable": true, "unit": null, "description": "Kill only: raw assistedflash flag."},
+    {"name": "bomb_site_id", "type": "int32", "nullable": true, "unit": null, "description": "Bomb events only: raw site entity id from the event (mapped to A/B later from map data)."}
+  ]
+}
