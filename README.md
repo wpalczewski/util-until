@@ -51,7 +51,7 @@ Parsowanie dema do Parquet (w `services/parser-py`):
 uv run parse ../../data/demos/X.dem --out ../../data/matches
 ```
 
-Powstaje `data/matches/X/` z plikami `rounds`, `events`, `grenades` i `grenade_paths` (`.parquet`, kontrakt: [`contracts/`](contracts/)).
+Powstaje `data/matches/X/` z plikami `rounds`, `events`, `players`, `ticks`, `grenades` i `grenade_paths` (`.parquet`, kontrakt: [`contracts/`](contracts/)).
 Test end-to-end na prawdziwym demie uruchamia się tylko, gdy demo jest w `data/demos/` (albo w `DEMO_PATH`).
 
 Zatrzymanie: `docker compose down` (dane zostają w wolumenach; `down -v` je kasuje).

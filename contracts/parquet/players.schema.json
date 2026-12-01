@@ -1,0 +1,11 @@
+{
+  "name": "players",
+  "schema_version": "1",
+  "description": "One row per player who appears in the sampled ticks.",
+  "columns": [
+    {"name": "steamid", "type": "string", "nullable": false, "unit": null, "description": "SteamID64 as a string."},
+    {"name": "name", "type": "string", "nullable": false, "unit": null, "description": "Player name in the first sampled tick of round 1 (or their first sampled tick)."},
+    {"name": "team_name", "type": "string", "nullable": true, "unit": null, "description": "Raw team_clan_name prop (e.g. Vitality). Can be empty in matchmaking or FACEIT demos."},
+    {"name": "first_side", "type": "string", "nullable": true, "unit": null, "description": "T | CT in the player's first sampled tick."}
+  ]
+}

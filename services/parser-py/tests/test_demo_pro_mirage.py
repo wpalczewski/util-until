@@ -27,7 +27,7 @@ def match_dir(tmp_path_factory: pytest.TempPathFactory) -> Path:
 
 
 def test_files_match_contract(match_dir: Path) -> None:
-    for name in ("rounds", "events", "grenades", "grenade_paths"):
+    for name in ("rounds", "events", "players", "ticks", "grenades", "grenade_paths"):
         assert check_file(match_dir / f"{name}.parquet", load_schema(name)) == []
 
 
@@ -66,3 +66,18 @@ def test_every_grenade_has_a_round(match_dir: Path) -> None:
     grenades = pl.read_parquet(match_dir / "grenades.parquet")
 
     assert grenades["round"].null_count() == 0
+
+
+def test_players_are_two_teams_of_five(match_dir: Path) -> None:
+    players = pl.read_parquet(match_dir / "players.parquet")
+
+    assert dict(players["team_name"].value_counts().rows()) == {"Vitality": 5, "MOUZ": 5}
+
+
+def test_every_round_has_five_players_per_side(match_dir: Path) -> None:
+    ticks = pl.read_parquet(match_dir / "ticks.parquet")
+    per_side = ticks.group_by("round", "side").agg(pl.col("steamid").n_unique())
+
+    assert per_side.height == 21 * 2
+    assert per_side["steamid"].unique().to_list() == [5]
+    assert (ticks["tick"] % 8).max() == 0

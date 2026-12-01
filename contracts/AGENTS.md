@@ -41,6 +41,12 @@ z `steamid` jako string. Kolumny specyficzne dla typu eventu są nullable.
 - `bomb_site_id` to surowy numer encji z eventu; nazwę A/B dopasujemy z danych mapy, nie z kodu.
 - Pozycja w eventach bomby to pozycja gracza, nie bomby.
 
+## Gracze i ticki (od v1)
+
+- `ticks`: stan gracza co 8. tick (`tick % 8 == 0`), tylko od startu rundy 1, więc `round` nigdy nie jest pusty.
+  Martwi gracze też mają wiersze (`is_alive = false`); heatmapy filtrują je same.
+- Strona (`side`) i drużyna (`players.team_name`) pochodzą z propów `team_name` i `team_clan_name`, nie z numerów drużyn.
+
 ## Wiadomości w kolejce
 
 Wiadomość musi być czytelna dla każdego języka: płaski JSON, bez pickle i bez formatów specyficznych dla bibliotek.
