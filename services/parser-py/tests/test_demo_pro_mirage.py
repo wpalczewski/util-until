@@ -7,6 +7,7 @@ Expected values were counted from the demo's own grenade_thrown events
 import os
 from pathlib import Path
 
+import polars as pl
 import pytest
 
 from parser_py.cli import main
@@ -26,13 +27,11 @@ def match_dir(tmp_path_factory: pytest.TempPathFactory) -> Path:
 
 
 def test_files_match_contract(match_dir: Path) -> None:
-    for name in ("grenades", "grenade_paths"):
+    for name in ("rounds", "events", "grenades", "grenade_paths"):
         assert check_file(match_dir / f"{name}.parquet", load_schema(name)) == []
 
 
 def test_every_grenade_thrown_event_becomes_one_grenade(match_dir: Path) -> None:
-    import polars as pl
-
     grenades = pl.read_parquet(match_dir / "grenades.parquet")
     counts = dict(grenades["grenade_type"].value_counts().rows())
 
@@ -40,11 +39,30 @@ def test_every_grenade_thrown_event_becomes_one_grenade(match_dir: Path) -> None
 
 
 def test_smoke_he_flash_always_detonate(match_dir: Path) -> None:
-    import polars as pl
-
     grenades = pl.read_parquet(match_dir / "grenades.parquet")
     undetonated = grenades.filter(
         pl.col("grenade_type").is_in(["smoke", "he", "flash"]) & pl.col("detonate_tick").is_null()
     )
 
     assert undetonated.height == 0
+
+
+def test_rounds_cover_the_whole_match(match_dir: Path) -> None:
+    rounds = pl.read_parquet(match_dir / "rounds.parquet")
+
+    assert rounds["round"].to_list() == list(range(1, 22))
+    assert dict(rounds["winner"].value_counts().rows()) == {"T": 6, "CT": 15}
+
+
+def test_events_counts_match_demo_events(match_dir: Path) -> None:
+    events = pl.read_parquet(match_dir / "events.parquet")
+    counts = dict(events["event_type"].value_counts().rows())
+
+    assert counts == {"kill": 143, "bomb_planted": 10, "bomb_defused": 4, "bomb_exploded": 2}
+    assert events["round"].null_count() == 0
+
+
+def test_every_grenade_has_a_round(match_dir: Path) -> None:
+    grenades = pl.read_parquet(match_dir / "grenades.parquet")
+
+    assert grenades["round"].null_count() == 0

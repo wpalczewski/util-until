@@ -32,9 +32,14 @@ odróżnić jump-throwa od rzutu z miejsca.
 
 ## Wymagane kolumny eventu (od v1)
 
-`events` to jeden plik na wszystkie typy eventów potrzebne radarowi (zabójstwa, bomba, start i koniec rundy).
+`events` to jeden plik na eventy radaru (zabójstwa, bomba). Start i koniec rundy są tylko w `rounds`,
+żeby te same dane nie leżały w dwóch plikach.
 Minimum: `tick`, `round`, `event_type` oraz pozycje uczestników, gdy event ich ma (np. zabójca i ofiara),
 z `steamid` jako string. Kolumny specyficzne dla typu eventu są nullable.
+
+- Runda trwa od swojego startu do startu następnej (granat albo zabójstwo po `round_end` należy do tej rundy).
+- `bomb_site_id` to surowy numer encji z eventu; nazwę A/B dopasujemy z danych mapy, nie z kodu.
+- Pozycja w eventach bomby to pozycja gracza, nie bomby.
 
 ## Wiadomości w kolejce
 

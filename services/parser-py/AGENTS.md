@@ -6,7 +6,8 @@ i jako worker czytający stream `parse` z Redisa.
 ## Zasady
 
 - Biblioteka: `demoparser2` (rdzeń w Rust). Dane od razu do Polars/pyarrow, bez pandas.
-- Odfiltruj rozgrzewkę i rundę nożową; rundy numerujemy od 1.
+- Odfiltruj rozgrzewkę i rundę nożową; rundy numerujemy od 1. Dziś rundy = wiersze `round_end` z `round >= 1`;
+  filtra rundy nożowej jeszcze nie ma, bo żadne nasze demo jej nie zawiera (wróć do tego przy demach z FACEIT).
 - Ticki zapisuj co 8. tick (64 → 8 Hz). Granaty zapisuj w pełnej rozdzielczości.
 - Jeden mecz = jeden katalog: `matches/{match_id}/{grenades,grenade_paths,rounds,players,ticks,events}.parquet`
   (lokalnie `data/matches/`).

@@ -4,6 +4,7 @@
   "description": "One row per thrown grenade (smoke, flash, HE, molotov, incendiary).",
   "columns": [
     {"name": "grenade_id", "type": "int32", "nullable": false, "unit": null, "description": "Id unique within the match, 1..N ordered by throw_tick."},
+    {"name": "round", "type": "int32", "nullable": true, "unit": null, "description": "Round of throw_tick (start of the round until the next round starts). Null before round 1."},
     {"name": "grenade_type", "type": "string", "nullable": false, "unit": null, "description": "smoke | flash | he | molotov | incendiary."},
     {"name": "thrower_steamid", "type": "string", "nullable": false, "unit": null, "description": "SteamID64 of the thrower, as a string."},
     {"name": "thrower_name", "type": "string", "nullable": false, "unit": null, "description": "Player name at the time of the throw."},

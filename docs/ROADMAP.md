@@ -13,7 +13,7 @@ Monorepo, uv, ruff, pytest, pre-commit, Docker Compose (Postgres, Redis, RustFS 
 
 ## Faza 1 — Parser i kontrakt danych (tyg. 2–3)
 CLI `parse demo.dem` → Parquet; schematy w `contracts/` z `schema_version`; własne fixtures.
-Pliki: `rounds`, `players`, `ticks` (pozycje graczy co 8. tick), `events` (zabójstwa z pozycjami, bomba, start i koniec rundy),
+Pliki: `rounds`, `players`, `ticks` (pozycje graczy co 8. tick), `events` (zabójstwa z pozycjami, bomba; granice rund w `rounds`),
 `grenades` (pozycja rzutu, kąty i stan gracza przy rzucie, punkt lądowania, trajektoria).
 - [ ] Demo Mirage parsuje się w całości
 - [ ] Liczba rzutów zgadza się z eventem `grenade_thrown` (rozbieżność z notebooka 01 wyjaśniona)
