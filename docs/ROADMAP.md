@@ -69,5 +69,5 @@ VPS, Caddy + HTTPS, deploy z CI, Prometheus + Grafana, backupy, retencja, strona
 - [ ] `docs/runbook.md`
 
 ## Potem
-Replay 2D · kolejne mapy · automatyczne pobieranie z FACEIT · AI Coach na zweryfikowanych metrykach · HE czyszczący smoke · statystyki supportu.
+Replay 2D · kolejne mapy · automatyczne pobieranie z FACEIT · AI Coach na zweryfikowanych metrykach · HE czyszczący smoke · statystyki supportu · upload spakowanych dem (`.dem.gz`, `.dem.zst`).
 Drużyny tier 3: dema z FACEIT i ESL, widok rywala (anti-strat), konta drużyn.

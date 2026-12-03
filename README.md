@@ -5,7 +5,7 @@ granatów zawodowców: skąd i gdzie lecą, do jakich zagrywek i execów. Granat
 rundy, gracze, eventy i heatmapy ([ADR-0003](docs/adr/0003-zakres-platforma-analityczna.md)).
 
 **Zakres MVP:** ręczny upload, jedna mapa (de_mirage), radar rundy: gracze, eventy i granaty.
-**Status:** Faza 1 — parser i kontrakt danych ([roadmapa](docs/ROADMAP.md)).
+**Status:** Faza 2 — backend i kolejka ([roadmapa](docs/ROADMAP.md)).
 
 ## Architektura
 
@@ -53,6 +53,18 @@ uv run parse ../../data/demos/X.dem --out ../../data/matches
 
 Powstaje `data/matches/X/` z plikami `rounds`, `events`, `players`, `ticks`, `grenades` i `grenade_paths` (`.parquet`, kontrakt: [`contracts/`](contracts/)).
 Test end-to-end na prawdziwym demie uruchamia się tylko, gdy demo jest w `data/demos/` (albo w `DEMO_PATH`).
+
+API (w `services/api`, po `docker compose up`):
+
+```bash
+uv sync
+uv run alembic upgrade head            # tabele w Postgresie
+uv run uvicorn api.main:app --reload   # http://localhost:8000, dokumentacja: /docs
+curl -F "file=@../../data/demos/X.dem" http://localhost:8000/matches   # upload → status uploaded
+```
+
+Testy API to testy integracyjne: wymagają działającego `docker compose` i migracji.
+Konfiguracja API pochodzi z `.env` w katalogu głównym (opis zmiennych w `.env.example`).
 
 Zatrzymanie: `docker compose down` (dane zostają w wolumenach; `down -v` je kasuje).
 

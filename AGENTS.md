@@ -15,7 +15,9 @@ a nie sprytny.
 
 ## Aktualna faza
 
-> **Faza 1 — Parser i kontrakt danych** (aktualizuj tę linię przy zmianie fazy)
+> **Faza 2 — Backend i kolejka** (aktualizuj tę linię przy zmianie fazy)
+>
+> Zaległe z fazy 1: własne demo testowe w `tests/fixtures/` z `*.expected.json`.
 
 Pełna roadmapa: `docs/ROADMAP.md`. **Nie implementuj funkcji z przyszłych faz**, nawet jeśli
 wydają się „przy okazji”. Pomysły spoza fazy dopisz do sekcji „Potem” w roadmapie.
@@ -88,6 +90,9 @@ uv tool install pre-commit && pre-commit install   # raz, hooki przy każdym com
 pre-commit run --all-files        # ręczne uruchomienie hooków
 uv sync --group notebook          # w services/parser-py: Jupyter kernel do notebooks/
 uv run parse ../../data/demos/X.dem --out ../../data/matches   # w services/parser-py: demo → Parquet
+uv run alembic upgrade head       # w services/api: migracje bazy (po docker compose up)
+uv run alembic revision --autogenerate -m "opis"   # w services/api: nowa migracja ze zmian w models.py
+uv run uvicorn api.main:app --reload   # w services/api: API na http://localhost:8000 (docs: /docs)
 ```
 
 Dema trzymaj lokalnie w `data/demos/` (cały `data/` jest w `.gitignore`). Notebook czyta ścieżkę z `DEMO_PATH`.

@@ -1,5 +1,10 @@
 # Changelog kontraktu
 
+## Wiadomości 1 (faza 2)
+
+- `messages/parse.schema.json`: zadanie parsowania (`match_id`, `demo_key`), wysyła API.
+- `messages/demo_parsed.schema.json`: pliki Parquet meczu są w S3 (`match_id`, `parquet_prefix`), wysyła worker parsera.
+
 ## 1 (szkic, faza 1)
 
 Wersja 1 jest szkicem do końca fazy 1: pliki i kolumny dochodzą bez podbijania wersji, dopóki nic poza

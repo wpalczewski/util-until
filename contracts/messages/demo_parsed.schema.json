@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "demo_parsed",
+  "description": "Event on the Redis stream 'demo_parsed': all Parquet files of a match are in S3. Producer: parser worker. Consumer: analytics worker (phase 4). Redis stream fields are flat strings.",
+  "type": "object",
+  "properties": {
+    "schema_version": {"type": "string", "const": "1", "description": "Version of this message format."},
+    "match_id": {"type": "string", "format": "uuid", "description": "Row id in the Postgres table matches."},
+    "parquet_prefix": {"type": "string", "description": "S3 key prefix holding the six Parquet files, e.g. matches/{match_id}/."}
+  },
+  "required": ["schema_version", "match_id", "parquet_prefix"],
+  "additionalProperties": false
+}

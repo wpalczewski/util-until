@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "parse",
+  "description": "Job on the Redis stream 'parse': parse one uploaded demo. Producer: api. Consumer: parser worker. Redis stream fields are flat strings.",
+  "type": "object",
+  "properties": {
+    "schema_version": {"type": "string", "const": "1", "description": "Version of this message format."},
+    "match_id": {"type": "string", "format": "uuid", "description": "Row id in the Postgres table matches."},
+    "demo_key": {"type": "string", "description": "Object key of the raw demo in the S3 bucket, e.g. demos/{match_id}.dem."}
+  },
+  "required": ["schema_version", "match_id", "demo_key"],
+  "additionalProperties": false
+}
