@@ -63,7 +63,15 @@ uv run uvicorn api.main:app --reload   # http://localhost:8000, dokumentacja: /d
 curl -F "file=@../../data/demos/X.dem" http://localhost:8000/matches   # upload → status uploaded
 ```
 
-Testy API to testy integracyjne: wymagają działającego `docker compose` i migracji.
+Worker parsera (w `services/parser-py`, osobny terminal) bierze zadania z kolejki i zmienia status
+na `parsing`, a potem `done` albo `failed`; pliki Parquet trafiają do S3 pod `matches/{match_id}/`:
+
+```bash
+uv run worker
+curl http://localhost:8000/matches/<id>   # status meczu
+```
+
+Testy API i workera to testy integracyjne: wymagają działającego `docker compose` i migracji.
 Konfiguracja API pochodzi z `.env` w katalogu głównym (opis zmiennych w `.env.example`).
 
 Zatrzymanie: `docker compose down` (dane zostają w wolumenach; `down -v` je kasuje).

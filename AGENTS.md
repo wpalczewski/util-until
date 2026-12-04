@@ -93,6 +93,7 @@ uv run parse ../../data/demos/X.dem --out ../../data/matches   # w services/pars
 uv run alembic upgrade head       # w services/api: migracje bazy (po docker compose up)
 uv run alembic revision --autogenerate -m "opis"   # w services/api: nowa migracja ze zmian w models.py
 uv run uvicorn api.main:app --reload   # w services/api: API na http://localhost:8000 (docs: /docs)
+uv run worker                     # w services/parser-py: worker parsera (stream `parse`), Ctrl+C kończy
 ```
 
 Dema trzymaj lokalnie w `data/demos/` (cały `data/` jest w `.gitignore`). Notebook czyta ścieżkę z `DEMO_PATH`.

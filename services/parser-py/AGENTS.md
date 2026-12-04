@@ -15,6 +15,10 @@ i jako worker czytający stream `parse` z Redisa.
 - Po zapisie: opublikuj `demo_parsed` (XADD), potem XACK zadania `parse`. Kolejność ma znaczenie:
   nie potwierdzaj zadania, zanim pliki nie są zapisane.
 - Błąd parsowania ustawia status `failed` z czytelnym komunikatem i nie zatrzymuje workera.
+  Uwaga: panika w demoparser2 (Rust) to `PanicException`, która dziedziczy po `BaseException`,
+  więc `except Exception` jej nie łapie (`worker.is_demo_error`).
+- Mapa spoza MVP (`SUPPORTED_MAPS` w `pipeline.py`) to błąd `unsupported map`, sprawdzany w nagłówku dema.
+- Ponawiane są tylko zadania porzucone przez padnięty worker (`XAUTOCLAIM`); zepsute demo nie wraca do kolejki.
 - Parser nie liczy metryk. Wyciąga i normalizuje dane, nic więcej.
 
 ## Testy
