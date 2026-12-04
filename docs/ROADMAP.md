@@ -24,9 +24,9 @@ Pliki: `rounds`, `players`, `ticks` (pozycje graczy co 8. tick), `events` (zabó
 
 ## Faza 2 — Backend i kolejka (tyg. 4–5)
 FastAPI upload, S3 (RustFS), Redis Streams (consumer groups, ack, retry), Postgres + Alembic, statusy.
-- [ ] Upload kończy się statusem `done`
-- [ ] Uszkodzone demo → `failed`, worker działa dalej
-- [ ] Testy integracyjne
+- [x] Upload kończy się statusem `done`
+- [x] Uszkodzone demo → `failed`, worker działa dalej
+- [x] Testy integracyjne
 - [ ] ADR „Redis Streams zamiast arq”
 - [ ] Wysłany wniosek o FACEIT Downloads API
 

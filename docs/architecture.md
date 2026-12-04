@@ -10,15 +10,24 @@ demo.dem ──> parser-py (CLI `parse`) ──> data/matches/{match_id}/*.parqu
                 └── demoparser2 (Rust)          └── kontrakt: contracts/parquet/*.schema.json
 ```
 
-Upload przez API (faza 2):
+Upload przez API i worker parsera (faza 2):
 
 ```
 POST /matches (.dem) ──> api ──> S3: demos/{match_id}.dem
                           ├────> Postgres: matches (status uploaded)
                           └─XADD> stream "parse" {match_id, demo_key}
+                                      │ consumer group "parsers"
+                                      ▼
+                          worker (parser-py) ──> Postgres: parsing → done | failed
+                                      ├────────> S3: matches/{match_id}/*.parquet
+                                      └─XADD───> stream "demo_parsed" {match_id, parquet_prefix}
 ```
 
-Worker parsera (czyta `parse`, pisze Parquet do S3 i publikuje `demo_parsed`) jest następnym krokiem fazy 2.
+Kolejność w workerze: status `done` → XADD `demo_parsed` → XACK zadania. Gdy worker padnie po drodze,
+zadanie zostaje na liście oczekujących grupy i po `WORKER_CLAIM_IDLE_SECONDS` przejmuje je inny worker
+(`XAUTOCLAIM`); po `WORKER_MAX_DELIVERIES` dostarczeniach mecz dostaje `failed`. Dostarczenie jest
+„co najmniej raz”, więc ten sam mecz może zostać przetworzony dwa razy (pliki są nadpisywane,
+`demo_parsed` może przyjść podwójnie).
 
 ## api
 
@@ -31,7 +40,7 @@ Worker parsera (czyta `parse`, pisze Parquet do S3 i publikuje `demo_parsed`) je
 | `streams.py` | XADD zadania do streamu `parse` |
 | `main.py` | endpointy: `POST /matches`, `GET /matches/{id}`, `GET /health` |
 
-Statusy meczu: `uploaded → parsing → done | failed`. API ustawia `uploaded`; resztę ustawi worker.
+Statusy meczu: `uploaded → parsing → done | failed`. API ustawia `uploaded`, resztę worker parsera.
 Format wiadomości: `contracts/messages/`.
 
 ## parser-py
@@ -47,9 +56,12 @@ testowane na ręcznie zrobionych ramkach.
 | `grenades.py` | rzuty (id encji + ciąg ticków), stan gracza przy rzucie, detonacje | `grenades`, `grenade_paths` |
 | `contract.py` | wczytanie schematu, `write_parquet`, `check_file` | — |
 | `demo_io.py` | `read_event`: event jako Polars, pusta ramka, gdy go nie było | — |
-| `cli.py` | składa wszystko i zapisuje 6 plików | — |
+| `pipeline.py` | `parse_demo`: sprawdza mapę w nagłówku, składa wszystko i zapisuje 6 plików | — |
+| `cli.py` | `parse`: `parse_demo` na lokalnym pliku | — |
+| `worker.py` | `worker`: zadania ze streamu `parse` → `parse_demo` → S3, statusy, `demo_parsed` | — |
+| `config.py` | ustawienia workera z `.env` (te same zmienne co w API) | — |
 
-Kolejność w CLI: najpierw `rounds`, bo pozostałe tabele dostają kolumnę `round` przez `assign_round`.
+Kolejność w `parse_demo`: najpierw `rounds`, bo pozostałe tabele dostają kolumnę `round` przez `assign_round`.
 
 ## Kontrakt
 

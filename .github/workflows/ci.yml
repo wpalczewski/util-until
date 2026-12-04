@@ -20,7 +20,18 @@ jobs:
       - run: uv sync --locked
       - run: uv run ruff check .
       - run: uv run ruff format --check .
+      # Worker tests use the real Postgres, Redis and RustFS; the matches table
+      # comes from the API's Alembic migrations.
+      - run: cp .env.example .env
+        working-directory: .
+      - run: docker compose up -d --wait --wait-timeout 120
+        working-directory: .
+      - run: uv run alembic upgrade head
+        working-directory: services/api
       - run: uv run pytest
+      - if: failure()
+        run: docker compose logs
+        working-directory: .
 
   api:
     name: api (lint + integration tests)
