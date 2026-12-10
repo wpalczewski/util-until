@@ -28,6 +28,7 @@ zadanie zostaje na liście oczekujących grupy i po `WORKER_CLAIM_IDLE_SECONDS` 
 (`XAUTOCLAIM`); po `WORKER_MAX_DELIVERIES` dostarczeniach mecz dostaje `failed`. Dostarczenie jest
 „co najmniej raz”, więc ten sam mecz może zostać przetworzony dwa razy (pliki są nadpisywane,
 `demo_parsed` może przyjść podwójnie).
+Dlaczego Redis Streams, a nie biblioteka zadań: ADR-0005.
 
 ## api
 

@@ -27,7 +27,7 @@ FastAPI upload, S3 (RustFS), Redis Streams (consumer groups, ack, retry), Postgr
 - [x] Upload kończy się statusem `done`
 - [x] Uszkodzone demo → `failed`, worker działa dalej
 - [x] Testy integracyjne
-- [ ] ADR „Redis Streams zamiast arq”
+- [x] ADR „Redis Streams zamiast arq” (ADR-0005)
 - [ ] Wysłany wniosek o FACEIT Downloads API
 
 ## Faza 3 — Radar rundy, MVP (tyg. 6–8)
