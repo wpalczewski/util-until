@@ -35,7 +35,7 @@ Next.js: upload, lista meczów, radar Mirage na Canvasie. Wybór rundy; granaty 
 znaczniki zabójstw i bomby; pozycje graczy w chwili wybranego eventu; filtry.
 - [x] Granaty, zabójstwa i gracze we właściwych miejscach na radarze
 - [x] Pełny przepływ upload → radar w przeglądarce
-- [ ] GIF w README
+- [x] GIF w README
 
 ## Faza 4 — Analityka granatów i heatmapy (tyg. 9–10)
 Worker na `demo_parsed`, DuckDB: flashe, niewykorzystane granaty, obrażenia, ekonomia rundy, callouty;
