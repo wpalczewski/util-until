@@ -33,8 +33,8 @@ FastAPI upload, S3 (RustFS), Redis Streams (consumer groups, ack, retry), Postgr
 ## Faza 3 — Radar rundy, MVP (tyg. 6–8)
 Next.js: upload, lista meczów, radar Mirage na Canvasie. Wybór rundy; granaty jako linie od rzutu do lądowania;
 znaczniki zabójstw i bomby; pozycje graczy w chwili wybranego eventu; filtry.
-- [ ] Granaty, zabójstwa i gracze we właściwych miejscach na radarze
-- [ ] Pełny przepływ upload → radar w przeglądarce
+- [x] Granaty, zabójstwa i gracze we właściwych miejscach na radarze
+- [x] Pełny przepływ upload → radar w przeglądarce
 - [ ] GIF w README
 
 ## Faza 4 — Analityka granatów i heatmapy (tyg. 9–10)
