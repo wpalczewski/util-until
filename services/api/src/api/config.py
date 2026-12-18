@@ -29,6 +29,7 @@ class Settings(BaseSettings):
     s3_bucket: str = "utility"
 
     max_upload_mb: int = 512
+    cors_origins: list[str] = ["http://localhost:3000"]
 
     @property
     def database_url(self) -> str:

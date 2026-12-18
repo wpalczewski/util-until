@@ -8,6 +8,7 @@ dependencies = [
     "boto3>=1.44.18",
     "fastapi>=0.165.1",
     "psycopg[binary]>=3.3.9",
+    "pyarrow>=26.0.1",
     "pydantic-settings>=2.16.4",
     "python-multipart>=0.0.34",
     "redis>=8.2.0",

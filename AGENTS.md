@@ -15,7 +15,7 @@ a nie sprytny.
 
 ## Aktualna faza
 
-> **Faza 2 — Backend i kolejka** (aktualizuj tę linię przy zmianie fazy)
+> **Faza 3 — Radar rundy, MVP** (aktualizuj tę linię przy zmianie fazy)
 >
 > Zaległe z fazy 1: własne demo testowe w `tests/fixtures/` z `*.expected.json`.
 
@@ -94,6 +94,9 @@ uv run alembic upgrade head       # w services/api: migracje bazy (po docker com
 uv run alembic revision --autogenerate -m "opis"   # w services/api: nowa migracja ze zmian w models.py
 uv run uvicorn api.main:app --reload   # w services/api: API na http://localhost:8000 (docs: /docs)
 uv run worker                     # w services/parser-py: worker parsera (stream `parse`), Ctrl+C kończy
+npm run dev                       # w services/web: frontend Next.js na http://localhost:3000
+npm test && npm run lint          # w services/web: testy jednostkowe radaru i lint
+npm run gen:api                   # w services/web: regeneracja typów z openapi.json
 ```
 
 Dema trzymaj lokalnie w `data/demos/` (cały `data/` jest w `.gitignore`). Notebook czyta ścieżkę z `DEMO_PATH`.

@@ -5,7 +5,9 @@ granatów zawodowców: skąd i gdzie lecą, do jakich zagrywek i execów. Granat
 rundy, gracze, eventy i heatmapy ([ADR-0003](docs/adr/0003-zakres-platforma-analityczna.md)).
 
 **Zakres MVP:** ręczny upload, jedna mapa (de_mirage), radar rundy: gracze, eventy i granaty.
-**Status:** Faza 2 — backend i kolejka ([roadmapa](docs/ROADMAP.md)).
+**Status:** Faza 3 ukończona — radar rundy, MVP ([roadmapa](docs/ROADMAP.md)).
+
+![Radar rundy de_mirage](docs/assets/radar-mvp.gif)
 
 ## Architektura
 
@@ -69,6 +71,14 @@ na `parsing`, a potem `done` albo `failed`; pliki Parquet trafiają do S3 pod `m
 ```bash
 uv run worker
 curl http://localhost:8000/matches/<id>   # status meczu
+```
+
+Frontend (w `services/web`, osobny terminal):
+
+```bash
+npm install
+npm run dev       # http://localhost:3000 (upload dem i radar rundy)
+npm test && npm run lint
 ```
 
 Testy API i workera to testy integracyjne: wymagają działającego `docker compose` i migracji.
