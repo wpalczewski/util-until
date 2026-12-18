@@ -42,6 +42,10 @@ def created_matches() -> Iterator[list[uuid.UUID]]:
             if match is not None:
                 s3.delete_object(Bucket=bucket, Key=match.demo_key)
                 session.delete(match)
+            # Parquet files the tests (or a worker) put under matches/{id}/.
+            listing = s3.list_objects_v2(Bucket=bucket, Prefix=f"matches/{match_id}/")
+            for item in listing.get("Contents", []):
+                s3.delete_object(Bucket=bucket, Key=item["Key"])
             for entry_id, fields in redis.xrange(PARSE_STREAM):
                 if fields.get("match_id") == str(match_id):
                     redis.xdel(PARSE_STREAM, entry_id)

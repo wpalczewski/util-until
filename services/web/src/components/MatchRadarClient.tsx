@@ -62,7 +62,12 @@ export function MatchRadarClient({ matchId }: { matchId: string }) {
         setError(null);
       })
       .catch((err) => {
-        if (active) setError(err instanceof Error ? err.message : "Failed to load round");
+        if (!active) return;
+        // Drop the previous round, so its data is never shown under the newly selected round.
+        setDetail(null);
+        setPlaying(false);
+        setSelectedTick(null);
+        setError(err instanceof Error ? err.message : "Failed to load round");
       });
     return () => {
       active = false;
