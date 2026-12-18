@@ -27,8 +27,8 @@ FastAPI upload, S3 (RustFS), Redis Streams (consumer groups, ack, retry), Postgr
 - [x] Upload kończy się statusem `done`
 - [x] Uszkodzone demo → `failed`, worker działa dalej
 - [x] Testy integracyjne
-- [ ] ADR „Redis Streams zamiast arq”
-- [ ] Wysłany wniosek o FACEIT Downloads API
+- [x] ADR „Redis Streams zamiast arq” (ADR-0005)
+- [x] Wysłany wniosek o FACEIT Downloads API (odpowiedź: dostęp dla projektów niekomercyjnych na razie wstrzymany)
 
 ## Faza 3 — Radar rundy, MVP (tyg. 6–8)
 Next.js: upload, lista meczów, radar Mirage na Canvasie. Wybór rundy; granaty jako linie od rzutu do lądowania;
@@ -69,5 +69,5 @@ VPS, Caddy + HTTPS, deploy z CI, Prometheus + Grafana, backupy, retencja, strona
 - [ ] `docs/runbook.md`
 
 ## Potem
-Replay 2D · kolejne mapy · automatyczne pobieranie z FACEIT · AI Coach na zweryfikowanych metrykach · HE czyszczący smoke · statystyki supportu · upload spakowanych dem (`.dem.gz`, `.dem.zst`).
+Replay 2D · kolejne mapy · automatyczne pobieranie z FACEIT (gdy FACEIT wznowi dostęp do Downloads API dla projektów niekomercyjnych; do tego czasu ręczny upload) · AI Coach na zweryfikowanych metrykach · HE czyszczący smoke · statystyki supportu · upload spakowanych dem (`.dem.gz`, `.dem.zst`).
 Drużyny tier 3: dema z FACEIT i ESL, widok rywala (anti-strat), konta drużyn.
