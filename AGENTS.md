@@ -15,7 +15,7 @@ a nie sprytny.
 
 ## Aktualna faza
 
-> **Faza 3 — Radar rundy, MVP** (aktualizuj tę linię przy zmianie fazy)
+> **Faza 4 — Analityka granatów i heatmapy** (aktualizuj tę linię przy zmianie fazy)
 >
 > Zaległe z fazy 1: własne demo testowe w `tests/fixtures/` z `*.expected.json`.
 
