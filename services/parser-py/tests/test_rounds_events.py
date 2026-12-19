@@ -2,7 +2,7 @@
 
 import polars as pl
 
-from parser_py.events import build_bomb_events, build_kills
+from parser_py.events import build_bomb_events, build_kills, count_victim_grenades
 from parser_py.rounds import assign_round, build_rounds
 
 
@@ -92,3 +92,24 @@ def test_bomb_events_keep_their_type_and_site() -> None:
     result = build_bomb_events({"bomb_planted": planted, "bomb_defused": planted.clear()})
 
     assert result.select("event_type", "bomb_site_id").rows() == [("bomb_planted", 407)]
+
+
+def test_victim_grenades_are_counted_one_tick_before_death() -> None:
+    kills = pl.DataFrame({"tick": [500, 900], "victim_steamid": ["1", "2"]})
+    inventory = pl.DataFrame(
+        {
+            "tick": [499, 899],
+            "steamid": [1, 2],
+            "inventory": [
+                ["Knife", "AK-47", "Flashbang", "Flashbang", "Molotov"],
+                ["Knife", "Glock-18"],
+            ],
+        },
+        schema_overrides={"steamid": pl.UInt64},
+    )
+
+    result = count_victim_grenades(kills, inventory).sort("tick")
+
+    first, second = result.rows(named=True)
+    assert (first["victim_flashes"], first["victim_molotovs"], first["victim_smokes"]) == (2, 1, 0)
+    assert second["victim_flashes"] == 0

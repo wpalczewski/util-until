@@ -8,7 +8,17 @@ from parser_py.rounds import assign_round
 TICK_STEP = 8
 # Raw team_name prop -> side. Anything else (e.g. spectators) becomes null.
 SIDES = {"TERRORIST": "T", "CT": "CT"}
-TICK_PROPS = ["X", "Y", "Z", "yaw", "team_name", "team_clan_name", "is_alive", "health"]
+TICK_PROPS = [
+    "X",
+    "Y",
+    "Z",
+    "yaw",
+    "team_name",
+    "team_clan_name",
+    "is_alive",
+    "health",
+    "last_place_name",
+]
 
 
 def sample_ticks(first_tick: int, last_tick: int, step: int = TICK_STEP) -> list[int]:
@@ -33,6 +43,7 @@ def build_ticks(raw: pl.DataFrame, rounds: pl.DataFrame) -> pl.DataFrame:
             pl.col("team_name").replace_strict(SIDES, default=None).alias("side"),
             pl.col("is_alive"),
             pl.col("health"),
+            pl.col("last_place_name").alias("place"),
         )
         .sort("tick", "steamid")
     )
@@ -64,7 +75,7 @@ def extract_players_and_ticks(
             schema={"tick": pl.Int32, "steamid": pl.UInt64, "name": pl.String}
             | {p: pl.String for p in ("team_name", "team_clan_name")}
             | {p: pl.Float32 for p in ("X", "Y", "Z", "yaw")}
-            | {"is_alive": pl.Boolean, "health": pl.Int32}
+            | {"is_alive": pl.Boolean, "health": pl.Int32, "last_place_name": pl.String}
         )
     else:
         ticks = sample_ticks(rounds["start_tick"].min(), rounds["end_tick"].max())

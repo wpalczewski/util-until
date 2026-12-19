@@ -1,7 +1,7 @@
 """Command line entry point: parse a demo into contract Parquet files.
 
 Usage: parse DEMO [--out DIR] [--match-id ID]
-Writes DIR/{match_id}/{rounds,events,players,ticks,grenades,grenade_paths}.parquet.
+Writes DIR/{match_id}/{name}.parquet for every contract table (rounds, events, ticks, damage...).
 """
 
 import argparse

@@ -7,6 +7,7 @@ Facts this relies on (checked on a real Mirage demo, see notebooks/01_first_demo
 - A projectile's first tick equals the tick of its grenade_thrown event.
 - smoke/HE/flash detonation events carry the projectile entity id; inferno_startburn does not,
   it fires for the thrower right after the molotov projectile's last tick.
+- inferno_startburn and inferno_expire carry the same entity id (the fire, not the projectile).
 """
 
 import polars as pl
@@ -24,9 +25,20 @@ GRENADE_TYPES = {
 }
 ENTITY_DETONATIONS = ("smokegrenade_detonate", "hegrenade_detonate", "flashbang_detonate")
 FIRE_START = "inferno_startburn"
+FIRE_END = "inferno_expire"
 # Detonation events were observed on the projectile's last tick or one tick after it.
 DETONATION_TOLERANCE_TICKS = 1
-THROW_STATE_PROPS = ["X", "Y", "Z", "pitch", "yaw", "duck_amount", "ducking", "is_airborne"]
+THROW_STATE_PROPS = [
+    "X",
+    "Y",
+    "Z",
+    "pitch",
+    "yaw",
+    "duck_amount",
+    "ducking",
+    "is_airborne",
+    "last_place_name",
+]
 
 
 def split_into_throws(projectiles: pl.DataFrame) -> pl.DataFrame:
@@ -69,7 +81,10 @@ def attach_throw_events(throws: pl.DataFrame, thrown: pl.DataFrame) -> pl.DataFr
 def attach_detonations(
     throws: pl.DataFrame, entity_detonations: pl.DataFrame, fire_starts: pl.DataFrame
 ) -> pl.DataFrame:
-    """Add detonate_tick/x/y/z. Both event frames have entityid, tick, user_steamid, x, y, z."""
+    """Add detonate_tick/x/y/z and fire_entity_id (molotov/incendiary only).
+
+    Both event frames have entityid, tick, user_steamid, x, y, z.
+    """
     in_window = pl.col("tick").is_between(
         pl.col("start_tick"), pl.col("end_tick") + DETONATION_TOLERANCE_TICKS
     )
@@ -82,7 +97,12 @@ def attach_detonations(
         throws.filter(pl.col("grenade_type").is_in(["molotov", "incendiary"]))
         .join(
             fire_starts.select(
-                "tick", "x", "y", "z", steamid=pl.col("user_steamid").cast(pl.UInt64)
+                "tick",
+                "x",
+                "y",
+                "z",
+                steamid=pl.col("user_steamid").cast(pl.UInt64),
+                fire_entity_id=pl.col("entityid"),
             ),
             on="steamid",
         )
@@ -100,9 +120,31 @@ def attach_detonations(
             detonate_x=pl.col("x"),
             detonate_y=pl.col("y"),
             detonate_z=pl.col("z"),
+            fire_entity_id=pl.col("fire_entity_id"),
         )
     )
     return throws.join(detonations, on=["grenade_entity_id", "start_tick"], how="left")
+
+
+def attach_burn_end(throws: pl.DataFrame, fire_ends: pl.DataFrame) -> pl.DataFrame:
+    """Add burn_end_tick: the first inferno_expire of the fire entity after detonate_tick.
+
+    throws: output of attach_detonations. fire_ends: inferno_expire rows (entityid, tick).
+    Drops fire_entity_id, which only links the two events.
+    """
+    burn_ends = (
+        throws.drop_nulls("fire_entity_id")
+        .join(
+            fire_ends.select(fire_entity_id=pl.col("entityid"), burn_end_tick=pl.col("tick")),
+            on="fire_entity_id",
+        )
+        .filter(pl.col("burn_end_tick") > pl.col("detonate_tick"))
+        .group_by("grenade_entity_id", "start_tick")
+        .agg(pl.col("burn_end_tick").min())
+    )
+    return throws.join(burn_ends, on=["grenade_entity_id", "start_tick"], how="left").drop(
+        "fire_entity_id"
+    )
 
 
 def attach_throw_state(throws: pl.DataFrame, player_ticks: pl.DataFrame) -> pl.DataFrame:
@@ -122,6 +164,7 @@ def attach_throw_state(throws: pl.DataFrame, player_ticks: pl.DataFrame) -> pl.D
         duck_amount=pl.col("duck_amount"),
         is_ducking=pl.col("ducking"),
         is_airborne=pl.col("is_airborne"),
+        throw_place=pl.col("last_place_name"),
     )
     before = player_ticks.select(
         "steamid",
@@ -174,7 +217,7 @@ def _event(parser: DemoParser, name: str) -> pl.DataFrame:
 
 
 def extract_grenades(parser: DemoParser) -> tuple[pl.DataFrame, pl.DataFrame]:
-    """Return (grenades, grenade_paths) DataFrames matching the v1 contract columns."""
+    """Return (grenades, grenade_paths) DataFrames matching the contract columns."""
     projectiles = pl.from_pandas(parser.parse_grenades()).filter(
         pl.col("grenade_type").str.ends_with("Projectile")
     )
@@ -185,6 +228,7 @@ def extract_grenades(parser: DemoParser) -> tuple[pl.DataFrame, pl.DataFrame]:
         for name in ENTITY_DETONATIONS
     )
     throws = attach_detonations(throws, entity_detonations, _event(parser, FIRE_START))
+    throws = attach_burn_end(throws, _event(parser, FIRE_END))
 
     # Each throw tick plus the tick before it (needed for velocity).
     starts = throws["start_tick"].to_list()

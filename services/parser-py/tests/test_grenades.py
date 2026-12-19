@@ -3,6 +3,7 @@
 import polars as pl
 
 from parser_py.grenades import (
+    attach_burn_end,
     attach_detonations,
     attach_throw_events,
     attach_throw_state,
@@ -70,6 +71,7 @@ def test_detonation_goes_to_the_throw_whose_ticks_contain_it() -> None:
     dets = pl.DataFrame({"entityid": [7], "tick": [61], "x": [1.0], "y": [2.0], "z": [3.0]})
     no_fire = pl.DataFrame(
         schema={
+            "entityid": pl.Int32,
             "tick": pl.Int32,
             "user_steamid": pl.String,
             "x": pl.Float64,
@@ -104,6 +106,7 @@ def test_fire_start_matched_by_thrower_right_after_flight_end() -> None:
     )
     fires = pl.DataFrame(
         {
+            "entityid": [90, 91],
             "tick": [41, 500],
             "user_steamid": [str(PLAYER_A)] * 2,
             "x": [5.0, 6.0],
@@ -131,6 +134,7 @@ def test_throw_velocity_is_position_change_from_previous_tick() -> None:
             "duck_amount": [0.0, 0.0],
             "ducking": [False, False],
             "is_airborne": [False, True],
+            "last_place_name": ["Ramp", "TopofMid"],
         }
     )
 
@@ -139,3 +143,23 @@ def test_throw_velocity_is_position_change_from_previous_tick() -> None:
     assert (row["vel_x"], row["vel_y"], row["vel_z"]) == (3.0, -4.0, 0.0)
     assert row["pitch"] == -10.0
     assert row["is_airborne"] is True
+    assert row["throw_place"] == "TopofMid"
+
+
+def test_burn_end_is_first_expire_of_the_same_fire_after_detonation() -> None:
+    throws = pl.DataFrame(
+        {
+            "grenade_entity_id": [3, 4, 5],
+            "start_tick": [10, 100, 200],
+            "grenade_type": ["molotov", "incendiary", "he"],
+            "detonate_tick": [41, 130, 230],
+            "fire_entity_id": [90, 91, None],
+        }
+    )
+    # Fire 90: an older expire (reused entity id) and two later ones; fire 91 never expires.
+    fire_ends = pl.DataFrame({"entityid": [90, 90, 90], "tick": [5, 400, 900]})
+
+    result = attach_burn_end(throws, fire_ends).sort("start_tick")
+
+    assert result["burn_end_tick"].to_list() == [400, None, None]
+    assert "fire_entity_id" not in result.columns

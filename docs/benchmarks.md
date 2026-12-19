@@ -39,3 +39,18 @@ Podział czasu na etapy (jedno uruchomienie, ten sam `DemoParser`):
 powtórne czytanie pliku, a nie nasza logika. demoparser2 ma `parse_events([...])`, które czyta wiele
 eventów w jednym przejściu. Nie optymalizujemy tego teraz (20 s na demo wystarcza na tym etapie);
 wracamy do tego, jeśli czas parsowania zacznie blokować przepływ w fazie 2.
+
+## 2026-12-20 — parser-py, kontrakt v2 (9 plików)
+
+To samo demo i maszyna, te same wersje bibliotek.
+
+| Przebieg | Czas (`real`) | Szczytowa pamięć |
+| --- | --- | --- |
+| 1 | 23,4 s | 1,63 GB |
+| 2 | 22,7 s | 1,58 GB |
+| 3 | 22,7 s | 1,59 GB |
+
+**Wynik:** ~23 s (+~2,5 s względem v1), pamięć bez zmian. Wyjście: 9 plików Parquet, razem ~5,4 MB.
+Nowe wywołania demoparser2: 2 × `parse_event` (`player_hurt`, `inferno_expire`), 3 krótkie `parse_ticks`
+(flashe, ekonomia, ekwipunek ofiar) i prop `last_place_name` w dwóch istniejących `parse_ticks`.
+Podziału czasu na etapy tym razem nie mierzyłem.

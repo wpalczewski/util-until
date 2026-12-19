@@ -1,4 +1,9 @@
-"""Kills and bomb events in one long table (events contract)."""
+"""Kills and bomb events in one long table (events contract).
+
+Facts this relies on (checked on three Mirage demos):
+- The victim's inventory prop is already empty on the death tick; one tick earlier it still
+  lists the grenades, one entry per grenade (two flashbangs = two "Flashbang" entries).
+"""
 
 import polars as pl
 from demoparser2 import DemoParser
@@ -7,6 +12,14 @@ from parser_py.demo_io import read_event
 
 POSITION = ["X", "Y", "Z"]
 BOMB_EVENTS = ("bomb_planted", "bomb_defused", "bomb_exploded")
+# Inventory item name -> events column. Decoys are left out, as in the grenades table.
+VICTIM_GRENADE_COLUMNS = {
+    "Smoke Grenade": "victim_smokes",
+    "Flashbang": "victim_flashes",
+    "High Explosive Grenade": "victim_hes",
+    "Molotov": "victim_molotovs",
+    "Incendiary Grenade": "victim_incendiaries",
+}
 
 
 def _xyz(prefix: str, target: str) -> list[pl.Expr]:
@@ -34,6 +47,22 @@ def build_kills(deaths: pl.DataFrame) -> pl.DataFrame:
             pl.col("assistedflash").alias("assisted_flash"),
         ]
     )
+
+
+def count_victim_grenades(kills: pl.DataFrame, inventory: pl.DataFrame) -> pl.DataFrame:
+    """Add VICTIM_GRENADE_COLUMNS to kills (tick, victim_steamid).
+
+    inventory: tick, steamid, inventory (list of item names) one tick before each death.
+    """
+    counts = inventory.select(
+        tick=pl.col("tick") + 1,
+        victim_steamid=pl.col("steamid").cast(pl.String),
+        **{
+            column: pl.col("inventory").list.count_matches(item).cast(pl.Int32)
+            for item, column in VICTIM_GRENADE_COLUMNS.items()
+        },
+    )
+    return kills.join(counts, on=["tick", "victim_steamid"], how="left")
 
 
 def build_bomb_events(bomb: dict[str, pl.DataFrame]) -> pl.DataFrame:
@@ -74,6 +103,14 @@ BOMB_SCHEMA = {
 def extract_events(parser: DemoParser) -> pl.DataFrame:
     """All radar events sorted by tick, without the round column (added by the caller)."""
     kills = build_kills(read_event(parser, "player_death", DEATH_SCHEMA, player=POSITION))
+    before_death = sorted({t - 1 for t in kills["tick"]})
+    if before_death:
+        inventory = pl.from_pandas(parser.parse_ticks(["inventory"], ticks=before_death))
+    else:
+        inventory = pl.DataFrame(
+            schema={"tick": pl.Int32, "steamid": pl.UInt64, "inventory": pl.List(pl.String)}
+        )
+    kills = count_victim_grenades(kills, inventory)
     bomb = build_bomb_events(
         {name: read_event(parser, name, BOMB_SCHEMA, player=POSITION) for name in BOMB_EVENTS}
     )

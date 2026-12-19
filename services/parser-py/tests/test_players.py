@@ -30,6 +30,7 @@ def raw_ticks(rows: list[tuple[int, int, str, str, str]]) -> pl.DataFrame:
         yaw=pl.lit(90.0),
         is_alive=pl.lit(True),
         health=pl.lit(100, pl.Int32),
+        last_place_name=pl.lit("CTSpawn"),
     )
 
 
@@ -52,6 +53,7 @@ def test_ticks_before_round_one_are_dropped_and_sides_mapped() -> None:
         (104, 1, "1", "CT"),
         (408, 2, "1", "T"),
     ]
+    assert ticks["place"].to_list() == ["CTSpawn", "CTSpawn"]
 
 
 def test_players_use_their_first_tick_inside_a_round() -> None:

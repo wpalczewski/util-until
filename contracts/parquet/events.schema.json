@@ -1,6 +1,6 @@
 {
   "name": "events",
-  "schema_version": "1",
+  "schema_version": "2",
   "description": "Events shown on the radar: kills and bomb events. Round boundaries live in rounds.",
   "columns": [
     {"name": "tick", "type": "int32", "nullable": false, "unit": "tick", "description": "Event tick."},
@@ -22,6 +22,11 @@
     {"name": "through_smoke", "type": "bool", "nullable": true, "unit": null, "description": "Kill only: raw thrusmoke flag."},
     {"name": "attacker_blind", "type": "bool", "nullable": true, "unit": null, "description": "Kill only: raw attackerblind flag."},
     {"name": "assisted_flash", "type": "bool", "nullable": true, "unit": null, "description": "Kill only: raw assistedflash flag."},
-    {"name": "bomb_site_id", "type": "int32", "nullable": true, "unit": null, "description": "Bomb events only: raw site entity id from the event (mapped to A/B later from map data)."}
+    {"name": "bomb_site_id", "type": "int32", "nullable": true, "unit": null, "description": "Bomb events only: raw site entity id from the event (mapped to A/B later from map data)."},
+    {"name": "victim_smokes", "type": "int32", "nullable": true, "unit": "count", "description": "kill: Smoke Grenade entries in the victim's inventory one tick before death. Null for bomb events."},
+    {"name": "victim_flashes", "type": "int32", "nullable": true, "unit": "count", "description": "kill: Flashbang entries in the victim's inventory one tick before death. Null for bomb events."},
+    {"name": "victim_hes", "type": "int32", "nullable": true, "unit": "count", "description": "kill: High Explosive Grenade entries in the victim's inventory one tick before death. Null for bomb events."},
+    {"name": "victim_molotovs", "type": "int32", "nullable": true, "unit": "count", "description": "kill: Molotov entries in the victim's inventory one tick before death. Null for bomb events."},
+    {"name": "victim_incendiaries", "type": "int32", "nullable": true, "unit": "count", "description": "kill: Incendiary Grenade entries in the victim's inventory one tick before death. Null for bomb events."}
   ]
 }

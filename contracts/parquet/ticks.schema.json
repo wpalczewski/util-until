@@ -1,6 +1,6 @@
 {
   "name": "ticks",
-  "schema_version": "1",
+  "schema_version": "2",
   "description": "Player state sampled every 8th tick (tick % 8 == 0) from the start of round 1. One row per player per sampled tick.",
   "columns": [
     {"name": "tick", "type": "int32", "nullable": false, "unit": "tick", "description": "Sampled tick (multiple of 8)."},
@@ -12,6 +12,7 @@
     {"name": "yaw", "type": "float32", "nullable": true, "unit": "degrees", "description": "View yaw."},
     {"name": "side", "type": "string", "nullable": true, "unit": null, "description": "T | CT, from the team_name prop (TERRORIST -> T)."},
     {"name": "is_alive", "type": "bool", "nullable": true, "unit": null, "description": "Raw is_alive prop."},
-    {"name": "health", "type": "int32", "nullable": true, "unit": "hp", "description": "Raw health prop."}
+    {"name": "health", "type": "int32", "nullable": true, "unit": "hp", "description": "Raw health prop."},
+    {"name": "place", "type": "string", "nullable": true, "unit": null, "description": "Raw last_place_name prop (map place name, e.g. PalaceInterior)."}
   ]
 }

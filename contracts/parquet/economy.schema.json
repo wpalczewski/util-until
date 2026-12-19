@@ -1,0 +1,12 @@
+{
+  "name": "economy",
+  "schema_version": "2",
+  "description": "One row per player per round with a freeze_end_tick.",
+  "columns": [
+    {"name": "round", "type": "int32", "nullable": false, "unit": null, "description": "Round number."},
+    {"name": "steamid", "type": "string", "nullable": false, "unit": null, "description": "SteamID64 as a string."},
+    {"name": "equip_value_freeze_end", "type": "int32", "nullable": true, "unit": "in-game money", "description": "Raw current_equip_value prop at freeze_end_tick."},
+    {"name": "balance_freeze_end", "type": "int32", "nullable": true, "unit": "in-game money", "description": "Raw balance prop at freeze_end_tick."},
+    {"name": "cash_spent", "type": "int32", "nullable": true, "unit": "in-game money", "description": "Raw cash_spent_this_round prop at end_tick."}
+  ]
+}
