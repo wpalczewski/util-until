@@ -9,6 +9,8 @@ są nullable, więc czytelnik v1 (API) działa dalej; analityka wymaga v2.
   `economy` (pieniądze i sprzęt gracza w rundzie).
 - `ticks`: `place`. `grenades`: `throw_place`, `burn_end_tick`.
   `events`: `victim_smokes`, `victim_flashes`, `victim_hes`, `victim_molotovs`, `victim_incendiaries`.
+- Poprawka parsera bez zmiany schematu: dema FACEIT mają rundy liczone od `begin_new_match` i granaty
+  wykrywane przez `weapon_fire` (wcześniej 1 runda i 0 granatów).
 
 ## Wiadomości 1 (faza 2)
 
