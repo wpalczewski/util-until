@@ -8,11 +8,11 @@ from parser_py.rounds import assign_round, build_rounds
 
 def make_rounds() -> pl.DataFrame:
     return build_rounds(
-        round_starts=pl.DataFrame({"round": [1, 1, 2], "tick": [0, 100, 400]}),
+        match_start_tick=50,
+        round_starts=pl.DataFrame({"tick": [0, 100, 400]}),
         freeze_ends=pl.DataFrame({"tick": [150, 450]}),
         round_ends=pl.DataFrame(
             {
-                "round": [0, 1, 2],
                 "tick": [0, 300, 700],
                 "winner": [None, "T", "CT"],
                 "reason": [None, "ct_killed", "bomb_defused"],
@@ -20,6 +20,29 @@ def make_rounds() -> pl.DataFrame:
         ),
         officially_ended=pl.DataFrame({"tick": [390]}),
     )
+
+
+def test_rounds_before_match_start_are_dropped_and_numbered_by_tick() -> None:
+    # FACEIT: a pre-match round ends at 300, the match goes live at 350 (begin_new_match).
+    # round_end's own round numbers are one too high there, so the parser does not read them.
+    rounds = build_rounds(
+        match_start_tick=350,
+        round_starts=pl.DataFrame({"tick": [1, 349, 900]}),
+        freeze_ends=pl.DataFrame({"tick": [100, 450, 950]}),
+        round_ends=pl.DataFrame(
+            {
+                "tick": [0, 300, 800, 1200],
+                "winner": [None, "T", "CT", "T"],
+                "reason": [None, "ct_killed", "t_killed", "ct_killed"],
+            }
+        ),
+        officially_ended=pl.DataFrame({"tick": [320, 850]}),
+    )
+
+    assert rounds.select("round", "start_tick", "freeze_end_tick", "end_tick").rows() == [
+        (1, 349, 450, 800),
+        (2, 900, 950, 1200),
+    ]
 
 
 def test_rounds_drop_fake_round_zero_and_use_last_start() -> None:

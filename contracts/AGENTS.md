@@ -24,6 +24,8 @@ w chwili rzutu: `vel_x`, `vel_y`, `vel_z`, `is_ducking`, `is_airborne`. Bez nich
 odróżnić jump-throwa od rzutu z miejsca.
 
 - Rzut identyfikuje id encji pocisku + nieprzerwany ciąg ticków (silnik używa ponownie tych samych id).
+- Typ granatu i rzucającego bierzemy z ostatniego `weapon_fire` granatu tego gracza przed pierwszym tickiem
+  pocisku (5–14 ticków wcześniej). Dema FACEIT nie mają `grenade_thrown`; w demie BLAST oba źródła dają to samo.
 - Prędkość to różnica pozycji względem poprzedniego ticku (jednostki gry na tick), bo propy `velocity_*`
   z demoparser2 są niewiarygodne.
 - `is_ducking` to surowy prop `ducking`; obok zapisujemy `duck_amount` (0–1), dopóki demo testowe nie pokaże,
@@ -38,6 +40,8 @@ Minimum: `tick`, `round`, `event_type` oraz pozycje uczestników, gdy event ich 
 z `steamid` jako string. Kolumny specyficzne dla typu eventu są nullable.
 
 - Runda trwa od swojego startu do startu następnej (granat albo zabójstwo po `round_end` należy do tej rundy).
+- Rundy liczymy od ostatniego `begin_new_match` (start meczu), numerując je po kolei. Runda przedmeczowa
+  z dem FACEIT odpada, a numery rund z eventów (przesunięte w FACEIT) nie są używane.
 - `bomb_site_id` to surowy numer encji z eventu; nazwę A/B dopasujemy z danych mapy, nie z kodu.
 - Pozycja w eventach bomby to pozycja gracza, nie bomby.
 

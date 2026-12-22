@@ -6,10 +6,10 @@ i jako worker czytający stream `parse` z Redisa.
 ## Zasady
 
 - Biblioteka: `demoparser2` (rdzeń w Rust). Dane od razu do Polars/pyarrow, bez pandas.
-- Odfiltruj rozgrzewkę i rundę nożową; rundy numerujemy od 1. Dziś rundy = wiersze `round_end` z `round >= 1`;
-  filtra rundy nożowej jeszcze nie ma, bo żadne nasze demo jej nie zawiera (wróć do tego przy demach z FACEIT).
+- Odfiltruj rozgrzewkę i rundy przed meczem; rundy numerujemy od 1. Dziś rundy = wiersze `round_end` po
+  ostatnim `begin_new_match`, numerowane po kolei (dema FACEIT mają przed nim rundę przedmeczową).
 - Ticki zapisuj co 8. tick (64 → 8 Hz). Granaty zapisuj w pełnej rozdzielczości.
-- Jeden mecz = jeden katalog: `matches/{match_id}/{grenades,grenade_paths,rounds,players,ticks,events}.parquet`
+- Jeden mecz = jeden katalog: `matches/{match_id}/{nazwa}.parquet`, jeden plik na schemat z `contracts/parquet/`
   (lokalnie `data/matches/`).
 - Zgodność z kontraktem pilnuje `parser_py.contract` (`write_parquet` przy zapisie, `check_file` w testach).
 - Po zapisie: opublikuj `demo_parsed` (XADD), potem XACK zadania `parse`. Kolejność ma znaczenie:

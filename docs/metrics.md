@@ -28,9 +28,6 @@ same pary (gracz, flash) i te same wartości co `player_blind.blind_duration` (1
 nie jest opisana w demoparser2 (wartości od ok. 0,2 do ok. 5); prawdopodobnie sekundy, do potwierdzenia
 w powtórce.
 
-**Ograniczenie v2:** dema FACEIT nie mają eventu `grenade_thrown`, a numeracja rund jest przesunięta
-przez restarty meczu. Parser (od v1) nie wykrywa w nich rzutów i widzi jedną rundę, więc granaty, oślepienia
-i ekonomia są dla nich na razie puste lub niepełne.
 
 ## G1. Obrażenia od HE
 
@@ -119,5 +116,4 @@ i ekonomia są dla nich na razie puste lub niepełne.
 - **Później:** miejsce lądowania granatu (C1, przybliżenie), podział ekonomii na eco / force / full buy.
 - **Dane:** kontrakt v2 w parserze (2026-12-20): tabele `damage`, `flash_blinds`, `economy`, kolumny
   `ticks.place`, `grenades.burn_end_tick`, `grenades.throw_place` i liczniki granatów ofiary w `events`.
-- **Weryfikacja:** dema są (BLAST + 2 FACEIT), ale dema FACEIT wymagają najpierw poprawki rund i rzutów
-  w parserze (ograniczenie v2 wyżej).
+- **Weryfikacja:** dema są (BLAST + 2 FACEIT, po 21–22 rundy); parser obsługuje oba źródła.

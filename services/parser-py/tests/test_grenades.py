@@ -41,21 +41,26 @@ def test_reused_entity_id_splits_into_separate_throws() -> None:
     ]
 
 
-def test_throw_events_map_weapon_names_and_drop_unsupported() -> None:
-    raw = projectiles([(1, 10, PLAYER_A), (2, 20, PLAYER_A), (3, 30, PLAYER_B)])
+def test_throw_takes_type_from_the_throwers_last_grenade_weapon_fire() -> None:
+    raw = projectiles([(1, 10, PLAYER_A), (2, 30, PLAYER_A), (3, 30, PLAYER_B)])
     throws = split_into_throws(raw)
-    thrown = pl.DataFrame(
+    # weapon_fire comes a few ticks before the projectile's first tick.
+    weapon_fires = pl.DataFrame(
         {
-            "tick": [10, 20, 30],
-            "user_steamid": [str(PLAYER_A), str(PLAYER_A), str(PLAYER_B)],
-            "user_name": ["a", "a", "b"],
-            "weapon": ["molotov", "incgrenade", "decoy"],
+            "tick": [4, 22, 24, 25],
+            "user_steamid": [str(PLAYER_A), str(PLAYER_A), str(PLAYER_B), str(PLAYER_A)],
+            "user_name": ["a", "a", "b", "a"],
+            "weapon": ["weapon_molotov", "weapon_incgrenade", "weapon_decoy", "weapon_ak47"],
         }
     )
 
-    result = attach_throw_events(throws, thrown).sort("start_tick")
+    result = attach_throw_events(throws, weapon_fires).sort("start_tick")
 
-    assert result["grenade_type"].to_list() == ["molotov", "incendiary"]
+    # A's rifle shot is ignored; B's decoy is matched but not extracted.
+    assert result.select("steamid", "start_tick", "grenade_type", "thrower_name").rows() == [
+        (PLAYER_A, 10, "molotov", "a"),
+        (PLAYER_A, 30, "incendiary", "a"),
+    ]
 
 
 def test_detonation_goes_to_the_throw_whose_ticks_contain_it() -> None:
