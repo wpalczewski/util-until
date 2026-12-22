@@ -94,6 +94,7 @@ uv run alembic upgrade head       # w services/api: migracje bazy (po docker com
 uv run alembic revision --autogenerate -m "opis"   # w services/api: nowa migracja ze zmian w models.py
 uv run uvicorn api.main:app --reload   # w services/api: API na http://localhost:8000 (docs: /docs)
 uv run worker                     # w services/parser-py: worker parsera (stream `parse`), Ctrl+C kończy
+uv run worker                     # w services/analytics: worker analityki (stream `demo_parsed`), Ctrl+C kończy
 npm run dev                       # w services/web: frontend Next.js na http://localhost:3000
 npm test && npm run lint          # w services/web: testy jednostkowe radaru i lint
 npm run gen:api                   # w services/web: regeneracja typów z openapi.json

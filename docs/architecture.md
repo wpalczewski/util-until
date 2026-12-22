@@ -1,6 +1,6 @@
 # Architektura
 
-Stan w trakcie fazy 2. Docelowy obraz całości: `AGENTS.md` (sekcja „Architektura”).
+Stan w trakcie fazy 4. Docelowy obraz całości: `AGENTS.md` (sekcja „Architektura”).
 
 ## Przepływ dziś
 
@@ -30,12 +30,31 @@ zadanie zostaje na liście oczekujących grupy i po `WORKER_CLAIM_IDLE_SECONDS` 
 `demo_parsed` może przyjść podwójnie).
 Dlaczego Redis Streams, a nie biblioteka zadań: ADR-0005.
 
+Worker analityki (faza 4):
+
+```
+stream "demo_parsed" {match_id, parquet_prefix}
+        │ consumer group "analytics"
+        ▼
+worker (analytics) ──> S3: matches/{match_id}/{grenades,damage,ticks}.parquet → katalog tymczasowy
+        │                └─> DuckDB w pamięci: widok na plik, SQL metryki
+        └────────────────> Postgres: he_damage (DELETE + INSERT meczu w jednej transakcji)
+```
+
+Analytics ma własną grupę konsumentów, więc kolejne grupy mogą czytać te same zdarzenia niezależnie.
+Pliki pobieramy boto3 na dysk, a DuckDB czyta je lokalnie (bez rozszerzenia `httpfs`: nic nie pobiera
+z internetu i nie wymaga osobnej konfiguracji RustFS). Pliki z innym `schema_version` niż `"2"` są odrzucane
+od razu (XACK, błąd w logu): taki mecz trzeba sparsować ponownie. Inny błąd (np. brak S3 lub Postgresa)
+zostawia zdarzenie bez XACK; po `ANALYTICS_CLAIM_IDLE_SECONDS` worker bierze je ponownie (`XAUTOCLAIM`),
+a po `ANALYTICS_MAX_DELIVERIES` próbach potwierdza je z błędem w logu. Statusu analityki w `matches` jeszcze nie ma.
+Tabele wyników należą do `services/api` (migracje Alembic), worker tylko do nich zapisuje.
+
 ## api
 
 | Moduł | Rola |
 | --- | --- |
 | `config.py` | ustawienia ze zmiennych środowiskowych i `.env` (pydantic-settings) |
-| `models.py` | tabela `matches` (SQLAlchemy); zmiany tylko przez migracje Alembic w `migrations/` |
+| `models.py` | tabele `matches` i wyników analityki (`he_damage`) (SQLAlchemy); zmiany tylko przez migracje Alembic w `migrations/` |
 | `schemas.py` | kształt odpowiedzi API (Pydantic) |
 | `storage.py` | klient S3, tworzenie bucketu przy starcie, klucze obiektów |
 | `streams.py` | XADD zadania do streamu `parse` |
@@ -63,6 +82,14 @@ testowane na ręcznie zrobionych ramkach.
 | `config.py` | ustawienia workera z `.env` (te same zmienne co w API) | — |
 
 Kolejność w `parse_demo`: najpierw `rounds`, bo pozostałe tabele dostają kolumnę `round` przez `assign_round`.
+
+## analytics
+
+| Moduł | Rola |
+| --- | --- |
+| `config.py` | ustawienia workera z `.env` (te same połączenia co w parserze i API) |
+| `he_damage.py` | G1: SQL w DuckDB, jeden wiersz na granat HE (`docs/metrics.md`) |
+| `worker.py` | `worker`: `demo_parsed` → pobranie Parquet → `load_match` (sprawdza `schema_version`, tworzy widoki) → metryki → Postgres |
 
 ## Kontrakt
 

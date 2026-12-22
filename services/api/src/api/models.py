@@ -4,7 +4,7 @@ import uuid
 from datetime import datetime
 from enum import StrEnum
 
-from sqlalchemy import BigInteger, CheckConstraint, DateTime, String, func
+from sqlalchemy import BigInteger, CheckConstraint, DateTime, ForeignKey, String, func
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 
@@ -40,3 +40,26 @@ class Match(Base):
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
     )
+
+
+class HeDamage(Base):
+    """Metric G1 (docs/metrics.md): health one HE grenade took from enemies, teammates, the thrower.
+
+    Written by services/analytics (one row per HE grenade of a match); here only the table.
+    """
+
+    __tablename__ = "he_damage"
+
+    match_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("matches.id", ondelete="CASCADE"), primary_key=True
+    )
+    grenade_id: Mapped[int] = mapped_column(primary_key=True)  # grenades.grenade_id of the match
+    round: Mapped[int]
+    thrower_steamid: Mapped[str] = mapped_column(String(20))  # uint64 as text, like in Parquet
+    enemy_health: Mapped[int]  # sum of dmg_health dealt to the other side
+    team_health: Mapped[int]  # ... to teammates (the thrower not included)
+    self_health: Mapped[int]  # ... to the thrower
+    enemies_hit: Mapped[int]  # distinct enemies that took damage
+    # Another HE of the same thrower detonated in the same tick: damage cannot be split
+    # between them, so the first one gets it all and both are flagged.
+    ambiguous: Mapped[bool]
