@@ -1,6 +1,6 @@
 {
   "name": "grenades",
-  "schema_version": "1",
+  "schema_version": "2",
   "description": "One row per thrown grenade (smoke, flash, HE, molotov, incendiary).",
   "columns": [
     {"name": "grenade_id", "type": "int32", "nullable": false, "unit": null, "description": "Id unique within the match, 1..N ordered by throw_tick."},
@@ -24,6 +24,8 @@
     {"name": "detonate_x", "type": "float32", "nullable": true, "unit": "game units", "description": "Detonation X from the event."},
     {"name": "detonate_y", "type": "float32", "nullable": true, "unit": "game units", "description": "Detonation Y from the event."},
     {"name": "detonate_z", "type": "float32", "nullable": true, "unit": "game units", "description": "Detonation Z from the event."},
-    {"name": "projectile_end_tick", "type": "int32", "nullable": false, "unit": "tick", "description": "Last tick the projectile entity exists (a smoke projectile outlives its detonation)."}
+    {"name": "projectile_end_tick", "type": "int32", "nullable": false, "unit": "tick", "description": "Last tick the projectile entity exists (a smoke projectile outlives its detonation)."},
+    {"name": "throw_place", "type": "string", "nullable": true, "unit": null, "description": "Raw last_place_name prop of the thrower at throw_tick."},
+    {"name": "burn_end_tick", "type": "int32", "nullable": true, "unit": "tick", "description": "molotov/incendiary: first inferno_expire of the fire entity after detonate_tick. Null for other types or if the fire never started."}
   ]
 }

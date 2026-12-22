@@ -2,17 +2,17 @@
 
 import polars as pl
 
-from parser_py.events import build_bomb_events, build_kills
+from parser_py.events import build_bomb_events, build_kills, count_victim_grenades
 from parser_py.rounds import assign_round, build_rounds
 
 
 def make_rounds() -> pl.DataFrame:
     return build_rounds(
-        round_starts=pl.DataFrame({"round": [1, 1, 2], "tick": [0, 100, 400]}),
+        match_start_tick=50,
+        round_starts=pl.DataFrame({"tick": [0, 100, 400]}),
         freeze_ends=pl.DataFrame({"tick": [150, 450]}),
         round_ends=pl.DataFrame(
             {
-                "round": [0, 1, 2],
                 "tick": [0, 300, 700],
                 "winner": [None, "T", "CT"],
                 "reason": [None, "ct_killed", "bomb_defused"],
@@ -20,6 +20,29 @@ def make_rounds() -> pl.DataFrame:
         ),
         officially_ended=pl.DataFrame({"tick": [390]}),
     )
+
+
+def test_rounds_before_match_start_are_dropped_and_numbered_by_tick() -> None:
+    # FACEIT: a pre-match round ends at 300, the match goes live at 350 (begin_new_match).
+    # round_end's own round numbers are one too high there, so the parser does not read them.
+    rounds = build_rounds(
+        match_start_tick=350,
+        round_starts=pl.DataFrame({"tick": [1, 349, 900]}),
+        freeze_ends=pl.DataFrame({"tick": [100, 450, 950]}),
+        round_ends=pl.DataFrame(
+            {
+                "tick": [0, 300, 800, 1200],
+                "winner": [None, "T", "CT", "T"],
+                "reason": [None, "ct_killed", "t_killed", "ct_killed"],
+            }
+        ),
+        officially_ended=pl.DataFrame({"tick": [320, 850]}),
+    )
+
+    assert rounds.select("round", "start_tick", "freeze_end_tick", "end_tick").rows() == [
+        (1, 349, 450, 800),
+        (2, 900, 950, 1200),
+    ]
 
 
 def test_rounds_drop_fake_round_zero_and_use_last_start() -> None:
@@ -92,3 +115,24 @@ def test_bomb_events_keep_their_type_and_site() -> None:
     result = build_bomb_events({"bomb_planted": planted, "bomb_defused": planted.clear()})
 
     assert result.select("event_type", "bomb_site_id").rows() == [("bomb_planted", 407)]
+
+
+def test_victim_grenades_are_counted_one_tick_before_death() -> None:
+    kills = pl.DataFrame({"tick": [500, 900], "victim_steamid": ["1", "2"]})
+    inventory = pl.DataFrame(
+        {
+            "tick": [499, 899],
+            "steamid": [1, 2],
+            "inventory": [
+                ["Knife", "AK-47", "Flashbang", "Flashbang", "Molotov"],
+                ["Knife", "Glock-18"],
+            ],
+        },
+        schema_overrides={"steamid": pl.UInt64},
+    )
+
+    result = count_victim_grenades(kills, inventory).sort("tick")
+
+    first, second = result.rows(named=True)
+    assert (first["victim_flashes"], first["victim_molotovs"], first["victim_smokes"]) == (2, 1, 0)
+    assert second["victim_flashes"] == 0

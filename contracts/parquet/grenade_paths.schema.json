@@ -1,6 +1,6 @@
 {
   "name": "grenade_paths",
-  "schema_version": "1",
+  "schema_version": "2",
   "description": "Grenade trajectories: one row per grenade per tick while the projectile exists.",
   "columns": [
     {"name": "grenade_id", "type": "int32", "nullable": false, "unit": null, "description": "References grenades.grenade_id."},

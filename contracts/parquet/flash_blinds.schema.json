@@ -1,0 +1,12 @@
+{
+  "name": "flash_blinds",
+  "schema_version": "2",
+  "description": "One row per player blinded by a flashbang: the flash_duration prop changed between the tick before the detonation and the detonation tick.",
+  "columns": [
+    {"name": "grenade_id", "type": "int32", "nullable": true, "unit": null, "description": "Flash in grenades. Null when two or more flashes detonated on the same tick (not separable)."},
+    {"name": "tick", "type": "int32", "nullable": false, "unit": "tick", "description": "Detonation tick of the flash."},
+    {"name": "round", "type": "int32", "nullable": true, "unit": null, "description": "Round of tick (start of the round until the next round starts). Null before round 1."},
+    {"name": "steamid", "type": "string", "nullable": false, "unit": null, "description": "SteamID64 of the blinded player as a string."},
+    {"name": "flash_duration", "type": "float32", "nullable": false, "unit": "unconfirmed (same value as player_blind.blind_duration)", "description": "Raw flash_duration prop at the detonation tick."}
+  ]
+}

@@ -208,7 +208,10 @@ def test_real_demo_end_to_end(worker: Worker, new_match: Callable[..., str]) -> 
     assert status(worker, match_id) == ("done", None)
     prefix = f"matches/{match_id}/"
     assert [key.removeprefix(prefix) for key in s3_keys(worker, prefix)] == [
+        "damage.parquet",
+        "economy.parquet",
         "events.parquet",
+        "flash_blinds.parquet",
         "grenade_paths.parquet",
         "grenades.parquet",
         "players.parquet",

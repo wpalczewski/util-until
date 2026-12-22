@@ -1,0 +1,16 @@
+{
+  "name": "damage",
+  "schema_version": "2",
+  "description": "One row per player_hurt event (every weapon, not only grenades).",
+  "columns": [
+    {"name": "tick", "type": "int32", "nullable": false, "unit": "tick", "description": "Tick of the player_hurt event."},
+    {"name": "round", "type": "int32", "nullable": true, "unit": null, "description": "Round of tick (start of the round until the next round starts). Null before round 1."},
+    {"name": "attacker_steamid", "type": "string", "nullable": true, "unit": null, "description": "SteamID64 of the attacker as a string. Null without an attacker (planted_c4, world damage)."},
+    {"name": "victim_steamid", "type": "string", "nullable": true, "unit": null, "description": "SteamID64 of the hurt player as a string. Null when the event has no victim entity (seen on 3 hits in one FACEIT demo)."},
+    {"name": "weapon", "type": "string", "nullable": true, "unit": null, "description": "Raw weapon name from the event (e.g. hegrenade, inferno, ak47; empty for world damage)."},
+    {"name": "dmg_health", "type": "int32", "nullable": false, "unit": "hp", "description": "Health taken by this hit (raw dmg_health)."},
+    {"name": "dmg_armor", "type": "int32", "nullable": false, "unit": "armor points", "description": "Armor taken by this hit (raw dmg_armor)."},
+    {"name": "health_after", "type": "int32", "nullable": false, "unit": "hp", "description": "Victim health after the hit (raw health)."},
+    {"name": "hitgroup", "type": "string", "nullable": true, "unit": null, "description": "Raw hitgroup from the event."}
+  ]
+}

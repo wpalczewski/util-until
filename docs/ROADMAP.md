@@ -42,7 +42,7 @@ Worker na `demo_parsed`, DuckDB: flashe, niewykorzystane granaty, obrażenia, ek
 heatmapy pozycji (gracz, strona, runda).
 - [ ] Metryki z 3 meczów zweryfikowane w grze
 - [ ] Heatmapa zawodnika zgodna z tym, co widać w powtórce
-- [ ] `docs/metrics.md`
+- [x] `docs/metrics.md`
 
 ## Faza 5 — Baza profów i porównanie (tyg. 11–14)
 50–80 meczów Mirage, klasteryzacja (cel → line-up + typ rzutu), próg z rozrzutu, generator `setpos`.

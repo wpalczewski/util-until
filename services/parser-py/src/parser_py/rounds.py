@@ -1,10 +1,12 @@
 """Build the rounds table and assign rounds to anything that has a tick.
 
-Facts this relies on (checked on a real Mirage demo):
-- round_end has one fake row (round 0, tick 0); real rounds are round >= 1.
-- round_start can appear twice for round 1 (tick 0 and the real start); the last one wins.
+Facts this relies on (checked on three Mirage demos, pro and FACEIT):
+- The match goes live at the last begin_new_match. FACEIT demos have a pre-match round and a restart
+  before it, and their round_end "round" numbers are then one too high, so we ignore the event's
+  round number and count the rounds that end after begin_new_match.
+- round_end has one fake row at tick 0; round 1 starts one tick before begin_new_match.
+- round_start can fire several times before a round; the last one before its round_end wins.
 - round_officially_ended fires after round_end, except after the last round.
-Warmup and knife rounds were not present in the pro demo, so no filter for them exists yet.
 """
 
 import polars as pl
@@ -14,31 +16,36 @@ from parser_py.demo_io import read_event
 
 
 def build_rounds(
+    match_start_tick: int,
     round_starts: pl.DataFrame,
     freeze_ends: pl.DataFrame,
     round_ends: pl.DataFrame,
     officially_ended: pl.DataFrame,
 ) -> pl.DataFrame:
-    """round_starts: round, tick · freeze_ends: tick · round_ends: round, tick, winner, reason ·
-    officially_ended: tick. Returns one row per round with the rounds contract columns."""
+    """match_start_tick: tick of the last begin_new_match · round_starts: tick · freeze_ends: tick ·
+    round_ends: tick, winner, reason · officially_ended: tick.
+    Returns one row per round with the rounds contract columns."""
     ends = (
-        round_ends.filter((pl.col("round") >= 1) & (pl.col("tick") > 0))
+        round_ends.filter(pl.col("tick") > max(match_start_tick, 0))
         .select(
-            pl.col("round").cast(pl.Int32),
             end_tick=pl.col("tick").cast(pl.Int32),
             winner=pl.col("winner"),
             reason=pl.col("reason"),
         )
-        .sort("round")
+        .sort("end_tick")
+        .with_row_index("round", offset=1)
+        .with_columns(pl.col("round").cast(pl.Int32))
     )
     starts = (
-        round_starts.select(
-            pl.col("round").cast(pl.Int32), start_tick=pl.col("tick").cast(pl.Int32)
+        ends.join_asof(
+            round_starts.select(start_tick=pl.col("tick").cast(pl.Int32)).sort("start_tick"),
+            left_on="end_tick",
+            right_on="start_tick",
+            strategy="backward",
+            allow_exact_matches=False,
         )
-        .join(ends.select("round", "end_tick"), on="round")
-        .filter(pl.col("start_tick") < pl.col("end_tick"))
-        .group_by("round")
-        .agg(pl.col("start_tick").max())
+        .select("round", "start_tick")
+        .drop_nulls("start_tick")
     )
     freeze = (
         ends.join(starts, on="round")
@@ -90,13 +97,17 @@ def assign_round(df: pl.DataFrame, tick_column: str, rounds: pl.DataFrame) -> pl
 
 
 def extract_rounds(parser: DemoParser) -> pl.DataFrame:
+    new_match = read_event(parser, "begin_new_match", {"tick": pl.Int32})
+    # No begin_new_match (e.g. recording started mid-match): keep every round.
+    match_start_tick = new_match["tick"].max() if new_match.height else 0
     return build_rounds(
-        read_event(parser, "round_start", {"round": pl.Int32, "tick": pl.Int32}),
+        match_start_tick,
+        read_event(parser, "round_start", {"tick": pl.Int32}),
         read_event(parser, "round_freeze_end", {"tick": pl.Int32}),
         read_event(
             parser,
             "round_end",
-            {"round": pl.Int32, "tick": pl.Int32, "winner": pl.String, "reason": pl.String},
+            {"tick": pl.Int32, "winner": pl.String, "reason": pl.String},
         ),
         read_event(parser, "round_officially_ended", {"tick": pl.Int32}),
     )

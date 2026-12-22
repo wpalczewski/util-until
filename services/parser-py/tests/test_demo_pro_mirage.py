@@ -16,6 +16,18 @@ from parser_py.contract import check_file, load_schema
 REPO_ROOT = Path(__file__).resolve().parents[3]
 DEMO = Path(os.environ.get("DEMO_PATH", REPO_ROOT / "data/demos/vitality-vs-mouz-m1-mirage.dem"))
 
+TABLES = (
+    "rounds",
+    "events",
+    "players",
+    "ticks",
+    "grenades",
+    "grenade_paths",
+    "damage",
+    "flash_blinds",
+    "economy",
+)
+
 pytestmark = pytest.mark.skipif(not DEMO.exists(), reason=f"demo not found: {DEMO}")
 
 
@@ -27,7 +39,7 @@ def match_dir(tmp_path_factory: pytest.TempPathFactory) -> Path:
 
 
 def test_files_match_contract(match_dir: Path) -> None:
-    for name in ("rounds", "events", "players", "ticks", "grenades", "grenade_paths"):
+    for name in TABLES:
         assert check_file(match_dir / f"{name}.parquet", load_schema(name)) == []
 
 
@@ -81,3 +93,27 @@ def test_every_round_has_five_players_per_side(match_dir: Path) -> None:
     assert per_side.height == 21 * 2
     assert per_side["steamid"].unique().to_list() == [5]
     assert (ticks["tick"] % 8).max() == 0
+
+
+def test_damage_has_every_player_hurt_event(match_dir: Path) -> None:
+    assert pl.read_parquet(match_dir / "damage.parquet").height == 550
+
+
+def test_flash_blinds_match_flash_duration_changes(match_dir: Path) -> None:
+    # flash_duration changes on detonation ticks. Two flashes share tick 85361: its 3 blinds
+    # appear once, without grenade_id.
+    blinds = pl.read_parquet(match_dir / "flash_blinds.parquet")
+
+    assert blinds.height == 246
+    assert blinds.filter(pl.col("grenade_id").is_null())["tick"].unique().to_list() == [85361]
+
+
+def test_every_started_fire_has_a_burn_end(match_dir: Path) -> None:
+    fires = pl.read_parquet(match_dir / "grenades.parquet").filter(
+        pl.col("grenade_type").is_in(["molotov", "incendiary"])
+        & pl.col("detonate_tick").is_not_null()
+    )
+
+    assert fires.height > 0
+    assert fires["burn_end_tick"].null_count() == 0
+    assert (fires["burn_end_tick"] > fires["detonate_tick"]).all()

@@ -1,12 +1,17 @@
 """Extract thrown grenades and their trajectories from a demo.
 
-Facts this relies on (checked on a real Mirage demo, see notebooks/01_first_demo.ipynb):
+Facts this relies on (checked on Mirage demos, see notebooks/01_first_demo.ipynb):
 - parse_grenades() returns in-hand grenades and flying projectiles;
   only *Projectile rows have positions.
 - The engine reuses projectile entity ids, so one throw = entity id + an unbroken run of ticks.
-- A projectile's first tick equals the tick of its grenade_thrown event.
+- A projectile's first tick equals the tick of its grenade_thrown event, but FACEIT demos have no
+  grenade_thrown. Every throw has a weapon_fire with the grenade weapon 5-14 ticks before the
+  projectile's first tick; matching the thrower's last such weapon_fire gives the same throws, types
+  and names as grenade_thrown in the pro demo (464/464). Only weapon_fire tells molotov from
+  incendiary: both fly as CMolotovProjectile.
 - smoke/HE/flash detonation events carry the projectile entity id; inferno_startburn does not,
   it fires for the thrower right after the molotov projectile's last tick.
+- inferno_startburn and inferno_expire carry the same entity id (the fire, not the projectile).
 """
 
 import polars as pl
@@ -14,19 +19,32 @@ from demoparser2 import DemoParser
 
 from parser_py.demo_io import read_event
 
-# grenade_thrown "weapon" -> our grenade_type. Other weapons (e.g. decoy) are not extracted in v1.
+# weapon_fire "weapon" -> our grenade_type. Decoys are matched (so they use up their own
+# weapon_fire) but not extracted.
 GRENADE_TYPES = {
-    "smokegrenade": "smoke",
-    "flashbang": "flash",
-    "hegrenade": "he",
-    "molotov": "molotov",
-    "incgrenade": "incendiary",
+    "weapon_smokegrenade": "smoke",
+    "weapon_flashbang": "flash",
+    "weapon_hegrenade": "he",
+    "weapon_molotov": "molotov",
+    "weapon_incgrenade": "incendiary",
 }
+GRENADE_WEAPONS = [*GRENADE_TYPES, "weapon_decoy"]
 ENTITY_DETONATIONS = ("smokegrenade_detonate", "hegrenade_detonate", "flashbang_detonate")
 FIRE_START = "inferno_startburn"
+FIRE_END = "inferno_expire"
 # Detonation events were observed on the projectile's last tick or one tick after it.
 DETONATION_TOLERANCE_TICKS = 1
-THROW_STATE_PROPS = ["X", "Y", "Z", "pitch", "yaw", "duck_amount", "ducking", "is_airborne"]
+THROW_STATE_PROPS = [
+    "X",
+    "Y",
+    "Z",
+    "pitch",
+    "yaw",
+    "duck_amount",
+    "ducking",
+    "is_airborne",
+    "last_place_name",
+]
 
 
 def split_into_throws(projectiles: pl.DataFrame) -> pl.DataFrame:
@@ -52,24 +70,41 @@ def split_into_throws(projectiles: pl.DataFrame) -> pl.DataFrame:
     )
 
 
-def attach_throw_events(throws: pl.DataFrame, thrown: pl.DataFrame) -> pl.DataFrame:
-    """Join grenade_thrown (tick, user_steamid, user_name, weapon) on thrower + first tick.
+def attach_throw_events(throws: pl.DataFrame, weapon_fires: pl.DataFrame) -> pl.DataFrame:
+    """Add thrower_name and grenade_type from the thrower's last grenade weapon_fire before it.
 
-    Keeps only throws with a matching event and a supported weapon.
+    weapon_fires: weapon_fire rows (tick, user_steamid, user_name, weapon).
+    Keeps only throws with a matching event and a supported grenade type.
     """
-    events = thrown.select(
-        start_tick=pl.col("tick"),
-        steamid=pl.col("user_steamid").cast(pl.UInt64),
-        thrower_name=pl.col("user_name"),
-        grenade_type=pl.col("weapon").replace_strict(GRENADE_TYPES, default=None),
-    ).drop_nulls("grenade_type")
-    return throws.join(events, on=["steamid", "start_tick"], how="inner")
+    fires = (
+        weapon_fires.filter(pl.col("weapon").is_in(GRENADE_WEAPONS))
+        .select(
+            fire_tick=pl.col("tick").cast(pl.Int32),
+            steamid=pl.col("user_steamid").cast(pl.UInt64),
+            thrower_name=pl.col("user_name"),
+            grenade_type=pl.col("weapon").replace_strict(GRENADE_TYPES, default=None),
+        )
+        .sort("fire_tick")
+    )
+    return (
+        throws.with_columns(pl.col("start_tick").cast(pl.Int32))
+        .sort("start_tick")
+        # Both sides are sorted above; polars cannot verify that itself when "by" is used.
+        .join_asof(
+            fires, left_on="start_tick", right_on="fire_tick", by="steamid", check_sortedness=False
+        )
+        .drop("fire_tick")
+        .drop_nulls("grenade_type")
+    )
 
 
 def attach_detonations(
     throws: pl.DataFrame, entity_detonations: pl.DataFrame, fire_starts: pl.DataFrame
 ) -> pl.DataFrame:
-    """Add detonate_tick/x/y/z. Both event frames have entityid, tick, user_steamid, x, y, z."""
+    """Add detonate_tick/x/y/z and fire_entity_id (molotov/incendiary only).
+
+    Both event frames have entityid, tick, user_steamid, x, y, z.
+    """
     in_window = pl.col("tick").is_between(
         pl.col("start_tick"), pl.col("end_tick") + DETONATION_TOLERANCE_TICKS
     )
@@ -82,7 +117,12 @@ def attach_detonations(
         throws.filter(pl.col("grenade_type").is_in(["molotov", "incendiary"]))
         .join(
             fire_starts.select(
-                "tick", "x", "y", "z", steamid=pl.col("user_steamid").cast(pl.UInt64)
+                "tick",
+                "x",
+                "y",
+                "z",
+                steamid=pl.col("user_steamid").cast(pl.UInt64),
+                fire_entity_id=pl.col("entityid"),
             ),
             on="steamid",
         )
@@ -100,9 +140,31 @@ def attach_detonations(
             detonate_x=pl.col("x"),
             detonate_y=pl.col("y"),
             detonate_z=pl.col("z"),
+            fire_entity_id=pl.col("fire_entity_id"),
         )
     )
     return throws.join(detonations, on=["grenade_entity_id", "start_tick"], how="left")
+
+
+def attach_burn_end(throws: pl.DataFrame, fire_ends: pl.DataFrame) -> pl.DataFrame:
+    """Add burn_end_tick: the first inferno_expire of the fire entity after detonate_tick.
+
+    throws: output of attach_detonations. fire_ends: inferno_expire rows (entityid, tick).
+    Drops fire_entity_id, which only links the two events.
+    """
+    burn_ends = (
+        throws.drop_nulls("fire_entity_id")
+        .join(
+            fire_ends.select(fire_entity_id=pl.col("entityid"), burn_end_tick=pl.col("tick")),
+            on="fire_entity_id",
+        )
+        .filter(pl.col("burn_end_tick") > pl.col("detonate_tick"))
+        .group_by("grenade_entity_id", "start_tick")
+        .agg(pl.col("burn_end_tick").min())
+    )
+    return throws.join(burn_ends, on=["grenade_entity_id", "start_tick"], how="left").drop(
+        "fire_entity_id"
+    )
 
 
 def attach_throw_state(throws: pl.DataFrame, player_ticks: pl.DataFrame) -> pl.DataFrame:
@@ -122,6 +184,7 @@ def attach_throw_state(throws: pl.DataFrame, player_ticks: pl.DataFrame) -> pl.D
         duck_amount=pl.col("duck_amount"),
         is_ducking=pl.col("ducking"),
         is_airborne=pl.col("is_airborne"),
+        throw_place=pl.col("last_place_name"),
     )
     before = player_ticks.select(
         "steamid",
@@ -174,17 +237,18 @@ def _event(parser: DemoParser, name: str) -> pl.DataFrame:
 
 
 def extract_grenades(parser: DemoParser) -> tuple[pl.DataFrame, pl.DataFrame]:
-    """Return (grenades, grenade_paths) DataFrames matching the v1 contract columns."""
+    """Return (grenades, grenade_paths) DataFrames matching the contract columns."""
     projectiles = pl.from_pandas(parser.parse_grenades()).filter(
         pl.col("grenade_type").str.ends_with("Projectile")
     )
-    throws = attach_throw_events(split_into_throws(projectiles), _event(parser, "grenade_thrown"))
+    throws = attach_throw_events(split_into_throws(projectiles), _event(parser, "weapon_fire"))
 
     entity_detonations = pl.concat(
         _event(parser, name).select("entityid", "tick", "x", "y", "z")
         for name in ENTITY_DETONATIONS
     )
     throws = attach_detonations(throws, entity_detonations, _event(parser, FIRE_START))
+    throws = attach_burn_end(throws, _event(parser, FIRE_END))
 
     # Each throw tick plus the tick before it (needed for velocity).
     starts = throws["start_tick"].to_list()

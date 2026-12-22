@@ -1,6 +1,6 @@
 {
   "name": "rounds",
-  "schema_version": "1",
+  "schema_version": "2",
   "description": "One row per played round (round_end rows with round >= 1).",
   "columns": [
     {"name": "round", "type": "int32", "nullable": false, "unit": null, "description": "Round number from 1."},
