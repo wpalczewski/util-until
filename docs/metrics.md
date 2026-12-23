@@ -33,8 +33,13 @@ w powtórce.
 
 - **Definicja:** ile punktów życia zabrał jeden granat HE wrogom i sojusznikom.
 - **Wzór:** dla granatu `he` z `grenades`: suma `dmg_health` z `player_hurt`, gdzie `weapon = 'hegrenade'`,
-  atakujący = `thrower_steamid`, tick = `detonate_tick` (± tolerancja do ustalenia z danych).
-  Osobno: wrogowie (inna strona niż rzucający w tym ticku), sojusznicy, sam rzucający.
+  atakujący = `thrower_steamid`, tick = `detonate_tick` (tolerancja 0, pomiar niżej).
+  Osobno: wrogowie (inna strona niż rzucający w tej rundzie), sojusznicy, sam rzucający.
+- **Pomiar tolerancji (2026-12-22):** na 3 demach 139 ze 150 trafień `hegrenade` ma dokładnie tick
+  `detonate_tick` HE tego atakującego. Pozostałe 11 (po 1–2 HP) wypada między `throw_tick` a `detonate_tick`,
+  czyli w trakcie lotu granatu; to nie wybuch, więc G1 ich nie liczy. Strona gracza nie zmienia się
+  w rundzie (sprawdzone w `ticks` na 3 demach), więc bierzemy jedną na rundę.
+- **Kod:** `services/analytics/src/analytics/he_damage.py`, tabela `he_damage` (wiersz na granat HE).
 - **Dane:** tabela `damage` (kontrakt v2).
 - **Ograniczenia:** dwa HE tego samego gracza wybuchające w tym samym ticku są nie do rozróżnienia
   (wtedy sumujemy do pierwszego i oznaczamy). `dmg_health` to obrażenia faktycznie zadane, nie „surowe”.

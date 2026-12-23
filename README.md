@@ -73,6 +73,17 @@ uv run worker
 curl http://localhost:8000/matches/<id>   # status meczu
 ```
 
+Worker analityki (w `services/analytics`, osobny terminal) czyta zdarzenia `demo_parsed`, liczy metryki
+z plików Parquet w DuckDB i zapisuje je w Postgresie (na razie G1, obrażenia od HE: tabela `he_damage`):
+
+```bash
+uv sync
+uv run worker
+uv run pytest     # testy integracyjne: docker compose + migracje z services/api
+```
+
+Zmienne `ANALYTICS_MAX_DELIVERIES` i `ANALYTICS_CLAIM_IDLE_SECONDS` opisuje `.env.example`.
+
 Frontend (w `services/web`, osobny terminal):
 
 ```bash
