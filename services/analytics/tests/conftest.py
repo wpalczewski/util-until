@@ -15,6 +15,7 @@ COLUMNS = {
         "thrower_steamid": "VARCHAR",
         "throw_tick": "INTEGER",
         "detonate_tick": "INTEGER",
+        "burn_end_tick": "INTEGER",
     },
     "damage": {
         "tick": "INTEGER",

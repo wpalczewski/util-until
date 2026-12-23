@@ -24,7 +24,7 @@ def compute(match_dir: Path) -> list[dict]:
 
 def test_damage_is_split_into_enemies_team_and_self(write_match: WriteMatch) -> None:
     match_dir = write_match(
-        grenades=[(10, 1, "he", THROWER, 100, 200)],
+        grenades=[(10, 1, "he", THROWER, 100, 200, None)],
         damage=[
             (200, 1, THROWER, ENEMY_1, "hegrenade", 40),
             (200, 1, THROWER, ENEMY_2, "hegrenade", 25),
@@ -50,7 +50,7 @@ def test_damage_is_split_into_enemies_team_and_self(write_match: WriteMatch) -> 
 
 def test_only_explosion_damage_of_the_thrower_counts(write_match: WriteMatch) -> None:
     match_dir = write_match(
-        grenades=[(10, 1, "he", THROWER, 100, 200)],
+        grenades=[(10, 1, "he", THROWER, 100, 200, None)],
         damage=[
             (150, 1, THROWER, ENEMY_1, "hegrenade", 2),  # hit while the grenade flies
             (200, 1, THROWER, ENEMY_1, "ak47", 27),  # same tick, another weapon
@@ -65,7 +65,7 @@ def test_only_explosion_damage_of_the_thrower_counts(write_match: WriteMatch) ->
 
 
 def test_he_without_hits_has_zero_damage(write_match: WriteMatch) -> None:
-    match_dir = write_match(grenades=[(10, 1, "he", THROWER, 100, 200)], ticks=SIDES)
+    match_dir = write_match(grenades=[(10, 1, "he", THROWER, 100, 200, None)], ticks=SIDES)
 
     [row] = compute(match_dir)
 
@@ -73,7 +73,7 @@ def test_he_without_hits_has_zero_damage(write_match: WriteMatch) -> None:
 
 
 def test_other_grenade_types_are_ignored(write_match: WriteMatch) -> None:
-    match_dir = write_match(grenades=[(10, 1, "flash", THROWER, 100, 200)], ticks=SIDES)
+    match_dir = write_match(grenades=[(10, 1, "flash", THROWER, 100, 200, None)], ticks=SIDES)
 
     assert compute(match_dir) == []
 
@@ -82,7 +82,7 @@ def test_two_hes_in_one_tick_give_the_damage_to_the_first_and_are_flagged(
     write_match: WriteMatch,
 ) -> None:
     match_dir = write_match(
-        grenades=[(11, 1, "he", THROWER, 120, 200), (10, 1, "he", THROWER, 100, 200)],
+        grenades=[(11, 1, "he", THROWER, 120, 200, None), (10, 1, "he", THROWER, 100, 200, None)],
         damage=[(200, 1, THROWER, ENEMY_1, "hegrenade", 50)],
         ticks=SIDES,
     )
