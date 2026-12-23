@@ -63,3 +63,28 @@ class HeDamage(Base):
     # Another HE of the same thrower detonated in the same tick: damage cannot be split
     # between them, so the first one gets it all and both are flagged.
     ambiguous: Mapped[bool]
+
+
+class FireDamage(Base):
+    """Metric G2 (docs/metrics.md): health one molotov or incendiary fire took.
+
+    Written by services/analytics (one row per molotov/incendiary of a match); here only the table.
+    """
+
+    __tablename__ = "fire_damage"
+
+    match_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("matches.id", ondelete="CASCADE"), primary_key=True
+    )
+    grenade_id: Mapped[int] = mapped_column(primary_key=True)  # grenades.grenade_id of the match
+    round: Mapped[int]
+    grenade_type: Mapped[str] = mapped_column(String(16))  # molotov | incendiary
+    thrower_steamid: Mapped[str] = mapped_column(String(20))  # uint64 as text, like in Parquet
+    enemy_health: Mapped[int]  # sum of dmg_health dealt to the other side
+    team_health: Mapped[int]  # ... to teammates (the thrower not included)
+    self_health: Mapped[int]  # ... to the thrower
+    enemies_hit: Mapped[int]  # distinct enemies that took damage
+    ignited: Mapped[bool]  # False: the grenade never started a fire, so all sums are 0
+    # Another fire of the same thrower burned at the same time: a hit in the shared time
+    # goes to the fire that started first and both are flagged.
+    ambiguous: Mapped[bool]

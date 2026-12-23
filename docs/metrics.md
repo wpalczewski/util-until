@@ -49,11 +49,16 @@ w powtórce.
 
 - **Definicja:** ile punktów życia zabrał jeden ogień wrogom i sojusznikom.
 - **Wzór:** suma `dmg_health` z `player_hurt` (`weapon = 'inferno'`, atakujący = rzucający)
-  w oknie od `inferno_startburn` do `inferno_expire` tego ognia.
+  w oknie od `inferno_startburn` do `inferno_expire` tego ognia (oba ticki włącznie).
+  Osobno: wrogowie, sojusznicy, sam rzucający (strona jak w G1).
+- **Pomiar (2026-12-23):** na 3 demach wszystkie 194 trafienia `inferno` wypadają w oknie dokładnie jednego
+  ognia rzucającego, a dwa ognie jednego gracza ani razu nie palą się naraz. 3 trafienia z bronią `molotov`
+  (po 1–2 HP) wypadają w trakcie lotu granatu; G2 ich nie liczy, tak jak G1 nie liczy trafień HE w locie.
 - **Dane:** tabela `damage` + `grenades.burn_end_tick` (kontrakt v2).
 - **Ograniczenia:** gdy ten sam gracz ma dwa ognie palące się jednocześnie, obrażeń nie przypiszemy
-  jednoznacznie (oznaczamy jako niejednoznaczne). 2 molotovy w demie nie zapaliły się wcale:
-  metryka = 0 i flaga „nie zapalił się”.
+  jednoznacznie: trafienie ze wspólnego okna dostaje ogień, który zapalił się pierwszy, a oba mają
+  `ambiguous = true`. Granaty, które nie zapaliły się wcale (2 w każdym z 3 dem): metryka = 0 i `ignited = false`.
+- **Kod:** `services/analytics/src/analytics/fire_damage.py`, tabela `fire_damage` (wiersz na molotov/incendiary).
 - **Weryfikacja:** 5 ogni: kto wszedł w ogień i ile HP stracił.
 
 ## G3. Skuteczność flasha
