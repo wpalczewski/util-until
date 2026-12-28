@@ -114,3 +114,27 @@ class FlashEffects(Base):
     assisted_kills: Mapped[int | None]  # kills with a flash assist credited to this flash
     # Another flash detonated in the same tick: nobody can tell which one blinded whom.
     ambiguous: Mapped[bool]
+
+
+class UnusedGrenades(Base):
+    """Metric G4 (docs/metrics.md): grenades a player still carried when they died.
+
+    Written by services/analytics (one row per counted death of a match, also when all counts
+    are 0); here only the table.
+    """
+
+    __tablename__ = "unused_grenades"
+
+    match_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("matches.id", ondelete="CASCADE"), primary_key=True
+    )
+    # Only the first death of a player in a round counts, so these two identify a row.
+    round: Mapped[int] = mapped_column(primary_key=True)
+    victim_steamid: Mapped[str] = mapped_column(String(20), primary_key=True)
+    side: Mapped[str | None] = mapped_column(String(2))  # T | CT, the victim's side
+    tick: Mapped[int]  # tick of the death
+    smokes: Mapped[int]
+    flashes: Mapped[int]
+    hes: Mapped[int]
+    molotovs: Mapped[int]
+    incendiaries: Mapped[int]

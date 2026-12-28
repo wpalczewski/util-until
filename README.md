@@ -74,7 +74,7 @@ curl http://localhost:8000/matches/<id>   # status meczu
 ```
 
 Worker analityki (w `services/analytics`, osobny terminal) czyta zdarzenia `demo_parsed`, liczy metryki
-z plików Parquet w DuckDB i zapisuje je w Postgresie (tabele `he_damage`, `fire_damage` i `flash_effects`):
+z plików Parquet w DuckDB i zapisuje je w Postgresie (tabele `he_damage`, `fire_damage`, `flash_effects` i `unused_grenades`):
 
 ```bash
 uv sync
