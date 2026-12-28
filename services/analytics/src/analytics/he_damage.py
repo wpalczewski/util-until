@@ -19,7 +19,7 @@ COLUMNS = (
     "ambiguous",
 )
 
-# The views grenades, damage and ticks are created by load_match (worker.py).
+# The views grenades, damage and sides are created by load_match (worker.py).
 HE_DAMAGE_SQL = """
 WITH he AS (
     SELECT
@@ -31,10 +31,6 @@ WITH he AS (
     FROM grenades
     WHERE grenade_type = 'he'
     WINDOW same_blast AS (PARTITION BY thrower_steamid, detonate_tick)
-),
--- A player's side does not change within a round (checked on our demos), so one per round.
-sides AS (
-    SELECT round, steamid, max(side) AS side FROM ticks GROUP BY round, steamid
 ),
 hits AS (
     SELECT

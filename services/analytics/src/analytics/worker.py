@@ -23,14 +23,21 @@ from botocore.client import BaseClient, Config
 from redis import Redis, ResponseError
 
 from analytics.config import Settings
-from analytics.he_damage import COLUMNS, he_damage
+from analytics.fire_damage import COLUMNS as FIRE_DAMAGE_COLUMNS
+from analytics.fire_damage import fire_damage
+from analytics.flash_effects import COLUMNS as FLASH_EFFECTS_COLUMNS
+from analytics.flash_effects import flash_effects
+from analytics.he_damage import COLUMNS as HE_DAMAGE_COLUMNS
+from analytics.he_damage import he_damage
+from analytics.unused_grenades import COLUMNS as UNUSED_GRENADES_COLUMNS
+from analytics.unused_grenades import unused_grenades
 
 STREAM = "demo_parsed"
 GROUP = "analytics"
 # The Parquet contract version this worker understands (contracts/CHANGELOG.md).
 SCHEMA_VERSION = "2"
 # Parquet files of a match the metrics read; the views have the same names.
-FILES = ("grenades", "damage", "ticks")
+FILES = ("grenades", "damage", "ticks", "flash_blinds", "events", "rounds")
 # How long one XREADGROUP waits for a new event before the loop checks abandoned ones again.
 BLOCK_MS = 5000
 
@@ -57,7 +64,7 @@ class JsonFormatter(logging.Formatter):
 
 
 def load_match(con: duckdb.DuckDBPyConnection, match_dir: Path) -> None:
-    """Create one DuckDB view per Parquet file, after checking its schema_version."""
+    """Create one DuckDB view per Parquet file, after checking its schema_version, and `sides`."""
     for name in FILES:
         path = match_dir / f"{name}.parquet"
         # The parser writes the version into the file's key-value metadata (contracts/AGENTS.md).
@@ -74,6 +81,11 @@ def load_match(con: duckdb.DuckDBPyConnection, match_dir: Path) -> None:
         # The path cannot be a query parameter in a view, so it is quoted into the SQL.
         quoted = str(path).replace("'", "''")
         con.execute(f"CREATE VIEW {name} AS SELECT * FROM read_parquet('{quoted}')")
+    # A player's side does not change within a round (checked on our demos), so one per round.
+    con.execute(
+        "CREATE VIEW sides AS"
+        " SELECT round, steamid, max(side) AS side FROM ticks GROUP BY round, steamid"
+    )
 
 
 @dataclass
@@ -163,19 +175,29 @@ class Worker:
                 )
             with duckdb.connect() as con:  # in memory: the files are the only data
                 load_match(con, match_dir)
-                rows = he_damage(con)
-        self.save(match_id, rows)
+                he_rows = he_damage(con)
+                fire_rows = fire_damage(con)
+                flash_rows = flash_effects(con)
+                unused_rows = unused_grenades(con)
+        # One transaction for all metrics: readers never see a half-written match.
+        with self.db.transaction():
+            self.replace_rows("he_damage", HE_DAMAGE_COLUMNS, match_id, he_rows)
+            self.replace_rows("fire_damage", FIRE_DAMAGE_COLUMNS, match_id, fire_rows)
+            self.replace_rows("flash_effects", FLASH_EFFECTS_COLUMNS, match_id, flash_rows)
+            self.replace_rows("unused_grenades", UNUSED_GRENADES_COLUMNS, match_id, unused_rows)
 
-    def save(self, match_id: str, rows: list[tuple]) -> None:
-        # The table belongs to services/api (Alembic migrations); the worker only writes it.
-        # Delete + insert in one transaction: a repeated event replaces the rows, readers never
-        # see a half-written match.
-        columns = ", ".join(("match_id", *COLUMNS))
-        placeholders = ", ".join(["%s"] * (len(COLUMNS) + 1))
-        with self.db.transaction(), self.db.cursor() as cursor:
-            cursor.execute("DELETE FROM he_damage WHERE match_id = %s", (match_id,))
+    def replace_rows(
+        self, table: str, columns: tuple[str, ...], match_id: str, rows: list[tuple]
+    ) -> None:
+        """Delete the match's rows and insert the new ones, so a repeated event adds nothing."""
+        # The tables belong to services/api (Alembic migrations); the worker only writes them.
+        # Table and column names come from our constants, never from the message.
+        names = ", ".join(("match_id", *columns))
+        placeholders = ", ".join(["%s"] * (len(columns) + 1))
+        with self.db.cursor() as cursor:
+            cursor.execute(f"DELETE FROM {table} WHERE match_id = %s", (match_id,))
             cursor.executemany(
-                f"INSERT INTO he_damage ({columns}) VALUES ({placeholders})",
+                f"INSERT INTO {table} ({names}) VALUES ({placeholders})",
                 [(match_id, *row) for row in rows],
             )
 
