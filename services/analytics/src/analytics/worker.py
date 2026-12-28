@@ -25,6 +25,8 @@ from redis import Redis, ResponseError
 from analytics.config import Settings
 from analytics.fire_damage import COLUMNS as FIRE_DAMAGE_COLUMNS
 from analytics.fire_damage import fire_damage
+from analytics.flash_effects import COLUMNS as FLASH_EFFECTS_COLUMNS
+from analytics.flash_effects import flash_effects
 from analytics.he_damage import COLUMNS as HE_DAMAGE_COLUMNS
 from analytics.he_damage import he_damage
 
@@ -33,7 +35,7 @@ GROUP = "analytics"
 # The Parquet contract version this worker understands (contracts/CHANGELOG.md).
 SCHEMA_VERSION = "2"
 # Parquet files of a match the metrics read; the views have the same names.
-FILES = ("grenades", "damage", "ticks")
+FILES = ("grenades", "damage", "ticks", "flash_blinds", "events")
 # How long one XREADGROUP waits for a new event before the loop checks abandoned ones again.
 BLOCK_MS = 5000
 
@@ -173,10 +175,12 @@ class Worker:
                 load_match(con, match_dir)
                 he_rows = he_damage(con)
                 fire_rows = fire_damage(con)
+                flash_rows = flash_effects(con)
         # One transaction for all metrics: readers never see a half-written match.
         with self.db.transaction():
             self.replace_rows("he_damage", HE_DAMAGE_COLUMNS, match_id, he_rows)
             self.replace_rows("fire_damage", FIRE_DAMAGE_COLUMNS, match_id, fire_rows)
+            self.replace_rows("flash_effects", FLASH_EFFECTS_COLUMNS, match_id, flash_rows)
 
     def replace_rows(
         self, table: str, columns: tuple[str, ...], match_id: str, rows: list[tuple]

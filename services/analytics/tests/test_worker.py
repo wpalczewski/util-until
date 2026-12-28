@@ -77,13 +77,18 @@ def add_event(worker: Worker, match_id: str) -> None:
     )
 
 
-def one_he_and_one_fire(write_match: WriteMatch, schema_version: str = "2") -> Path:
-    """A match with one HE that took 40 HP from an enemy and one molotov that took 8."""
+def one_of_each_grenade(write_match: WriteMatch, schema_version: str = "2") -> Path:
+    """A match with an HE (40 HP), a molotov (8 HP) and a flash, each hitting one enemy."""
     return write_match(
         schema_version,
-        grenades=[(10, 1, "he", "1", 100, 200, None), (11, 1, "molotov", "1", 300, 400, 700)],
+        grenades=[
+            (10, 1, "he", "1", 100, 200, None),
+            (11, 1, "molotov", "1", 300, 400, 700),
+            (12, 1, "flash", "1", 800, 900, None),
+        ],
         damage=[(200, 1, "1", "3", "hegrenade", 40), (450, 1, "1", "3", "inferno", 8)],
-        ticks=[(0, 1, "1", "T"), (0, 1, "3", "CT")],
+        flash_blinds=[(12, 900, 1, "3", 2.5)],
+        ticks=[(0, 1, "1", "T", True), (0, 1, "3", "CT", True)],
     )
 
 
@@ -101,6 +106,14 @@ def fire_rows(worker: Worker, match_id: str) -> list[tuple]:
     ).fetchall()
 
 
+def flash_rows(worker: Worker, match_id: str) -> list[tuple]:
+    return worker.db.execute(
+        "SELECT grenade_id, enemies_blinded, enemy_duration_sum FROM flash_effects"
+        " WHERE match_id = %s ORDER BY grenade_id",
+        (match_id,),
+    ).fetchall()
+
+
 def pending(worker: Worker) -> int:
     """Events delivered but not acknowledged."""
     return worker.redis.xpending(worker.stream, worker.group)["pending"]
@@ -109,19 +122,20 @@ def pending(worker: Worker) -> int:
 def test_event_stores_metrics_and_is_acknowledged(
     worker: Worker, parsed_match: Callable, write_match: WriteMatch
 ) -> None:
-    match_id = parsed_match(one_he_and_one_fire(write_match))
+    match_id = parsed_match(one_of_each_grenade(write_match))
 
     assert worker.run_once(block_ms=100)
 
     assert he_rows(worker, match_id) == [(10, 40)]
     assert fire_rows(worker, match_id) == [(11, 8)]
+    assert flash_rows(worker, match_id) == [(12, 1, 2.5)]
     assert pending(worker) == 0
 
 
 def test_repeated_event_replaces_rows_instead_of_adding(
     worker: Worker, parsed_match: Callable, write_match: WriteMatch
 ) -> None:
-    match_id = parsed_match(one_he_and_one_fire(write_match))
+    match_id = parsed_match(one_of_each_grenade(write_match))
     add_event(worker, match_id)  # at-least-once delivery: the same match twice
 
     assert worker.run_once(block_ms=100)
@@ -129,17 +143,19 @@ def test_repeated_event_replaces_rows_instead_of_adding(
 
     assert he_rows(worker, match_id) == [(10, 40)]
     assert fire_rows(worker, match_id) == [(11, 8)]
+    assert flash_rows(worker, match_id) == [(12, 1, 2.5)]
 
 
 def test_old_contract_version_is_acknowledged_without_rows(
     worker: Worker, parsed_match: Callable, write_match: WriteMatch
 ) -> None:
-    match_id = parsed_match(one_he_and_one_fire(write_match, schema_version="1"))
+    match_id = parsed_match(one_of_each_grenade(write_match, schema_version="1"))
 
     assert worker.run_once(block_ms=100)
 
     assert he_rows(worker, match_id) == []
     assert fire_rows(worker, match_id) == []
+    assert flash_rows(worker, match_id) == []
     assert pending(worker) == 0
 
 
@@ -150,6 +166,7 @@ def test_error_leaves_the_event_pending_for_a_retry(worker: Worker, parsed_match
 
     assert he_rows(worker, match_id) == []
     assert fire_rows(worker, match_id) == []
+    assert flash_rows(worker, match_id) == []
     assert pending(worker) == 1
 
 
@@ -228,3 +245,27 @@ def test_real_match_fire_damage_adds_up_to_inferno_hits(
         (match_id,),
     ).fetchall()
     assert (rows, stored_hp) == (fires, inferno_hp)
+
+
+@pytest.mark.skipif(not REAL_MATCH.exists(), reason=f"parsed match not found: {REAL_MATCH}")
+def test_real_match_flash_effects(worker: Worker, parsed_match: Callable) -> None:
+    match_id = parsed_match(REAL_MATCH)
+
+    assert worker.run_once(block_ms=100)
+
+    con = duckdb.connect()
+    [(flashes,)] = con.execute(
+        "SELECT count(*) FROM read_parquet(?) WHERE grenade_type = 'flash'",
+        [str(REAL_MATCH / "grenades.parquet")],
+    ).fetchall()
+    [(flash_assists,)] = con.execute(
+        "SELECT count(*) FROM read_parquet(?) WHERE assisted_flash",
+        [str(REAL_MATCH / "events.parquet")],
+    ).fetchall()
+    [(rows, assisted_kills, ambiguous)] = worker.db.execute(
+        "SELECT count(*), sum(assisted_kills), count(*) FILTER (WHERE ambiguous)"
+        " FROM flash_effects WHERE match_id = %s",
+        (match_id,),
+    ).fetchall()
+    # Every flash assist finds its flash; two flashes of this demo detonate in one tick.
+    assert (rows, assisted_kills, ambiguous) == (flashes, flash_assists, 2)

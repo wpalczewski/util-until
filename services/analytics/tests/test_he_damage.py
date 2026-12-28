@@ -13,7 +13,12 @@ WriteMatch = Callable[..., Path]  # the write_match fixture from conftest.py
 
 THROWER, MATE, ENEMY_1, ENEMY_2 = "1", "2", "3", "4"
 # Every player's side in round 1 (one ticks row each is enough).
-SIDES = [(0, 1, THROWER, "T"), (0, 1, MATE, "T"), (0, 1, ENEMY_1, "CT"), (0, 1, ENEMY_2, "CT")]
+SIDES = [
+    (0, 1, THROWER, "T", True),
+    (0, 1, MATE, "T", True),
+    (0, 1, ENEMY_1, "CT", True),
+    (0, 1, ENEMY_2, "CT", True),
+]
 
 
 def compute(match_dir: Path) -> list[dict]:

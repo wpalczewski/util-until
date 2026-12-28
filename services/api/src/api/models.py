@@ -88,3 +88,29 @@ class FireDamage(Base):
     # Another fire of the same thrower burned at the same time: a hit in the shared time
     # goes to the fire that started first and both are flagged.
     ambiguous: Mapped[bool]
+
+
+class FlashEffects(Base):
+    """Metric G3 (docs/metrics.md): whom one flashbang blinded, living players only.
+
+    Written by services/analytics (one row per flash of a match); here only the table.
+    """
+
+    __tablename__ = "flash_effects"
+
+    match_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("matches.id", ondelete="CASCADE"), primary_key=True
+    )
+    grenade_id: Mapped[int] = mapped_column(primary_key=True)  # grenades.grenade_id of the match
+    round: Mapped[int]
+    thrower_steamid: Mapped[str] = mapped_column(String(20))  # uint64 as text, like in Parquet
+    # The nullable columns are NULL (unknown, not zero) when the flash is ambiguous.
+    enemies_blinded: Mapped[int | None]
+    # Raw flash_duration values from the demo; their unit is not confirmed yet.
+    enemy_duration_sum: Mapped[float | None]
+    enemy_duration_max: Mapped[float | None]
+    teammates_blinded: Mapped[int | None]  # the thrower not included
+    self_blinded: Mapped[bool | None]
+    assisted_kills: Mapped[int | None]  # kills with a flash assist credited to this flash
+    # Another flash detonated in the same tick: nobody can tell which one blinded whom.
+    ambiguous: Mapped[bool]

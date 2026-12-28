@@ -36,9 +36,9 @@ Worker analityki (faza 4):
 stream "demo_parsed" {match_id, parquet_prefix}
         │ consumer group "analytics"
         ▼
-worker (analytics) ──> S3: matches/{match_id}/{grenades,damage,ticks}.parquet → katalog tymczasowy
+worker (analytics) ──> S3: matches/{match_id}/{grenades,damage,ticks,flash_blinds,events}.parquet → katalog tymczasowy
         │                └─> DuckDB w pamięci: widok na plik, SQL metryki
-        └────────────────> Postgres: he_damage, fire_damage (DELETE + INSERT meczu w jednej transakcji)
+        └────────────────> Postgres: he_damage, fire_damage, flash_effects (DELETE + INSERT meczu w jednej transakcji)
 ```
 
 Analytics ma własną grupę konsumentów, więc kolejne grupy mogą czytać te same zdarzenia niezależnie.
@@ -54,7 +54,7 @@ Tabele wyników należą do `services/api` (migracje Alembic), worker tylko do n
 | Moduł | Rola |
 | --- | --- |
 | `config.py` | ustawienia ze zmiennych środowiskowych i `.env` (pydantic-settings) |
-| `models.py` | tabele `matches` i wyników analityki (`he_damage`, `fire_damage`) (SQLAlchemy); zmiany tylko przez migracje Alembic w `migrations/` |
+| `models.py` | tabele `matches` i wyników analityki (`he_damage`, `fire_damage`, `flash_effects`) (SQLAlchemy); zmiany tylko przez migracje Alembic w `migrations/` |
 | `schemas.py` | kształt odpowiedzi API (Pydantic) |
 | `storage.py` | klient S3, tworzenie bucketu przy starcie, klucze obiektów |
 | `streams.py` | XADD zadania do streamu `parse` |
@@ -90,6 +90,7 @@ Kolejność w `parse_demo`: najpierw `rounds`, bo pozostałe tabele dostają kol
 | `config.py` | ustawienia workera z `.env` (te same połączenia co w parserze i API) |
 | `he_damage.py` | G1: SQL w DuckDB, jeden wiersz na granat HE (`docs/metrics.md`) |
 | `fire_damage.py` | G2: jeden wiersz na molotov lub incendiary; trafienia łączone z ogniem po zakresie ticków |
+| `flash_effects.py` | G3: jeden wiersz na flash; kogo z żywych oślepił i ile dał asyst |
 | `worker.py` | `worker`: `demo_parsed` → pobranie Parquet → `load_match` (sprawdza `schema_version`, tworzy widoki plików i `sides`: strona gracza w rundzie) → metryki → Postgres |
 
 ## Kontrakt

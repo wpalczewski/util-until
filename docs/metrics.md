@@ -64,13 +64,21 @@ w powtórce.
 ## G3. Skuteczność flasha
 
 - **Definicja:** kogo oślepił jeden flash i na jak długo; osobno wrogowie, sojusznicy i rzucający.
-- **Wzór:** dla flasha z `detonate_tick = d`: gracze, u których `flash_duration` w ticku `d` jest
-  inne niż w ticku `d - 1` (nowa wartość może być też mniejsza). Metryki: liczba oślepionych wrogów, suma i maksimum `flash_duration` u wrogów,
-  liczba oślepionych sojuszników, czy flash dał asystę (`assistedflash` w `player_death`, już w `events`).
+- **Wzór:** dla flasha z `detonate_tick = d`: **żywi** gracze, u których `flash_duration` w ticku `d` jest
+  inne niż w ticku `d - 1` (nowa wartość może być też mniejsza). Metryki: liczba oślepionych wrogów, suma
+  i maksimum `flash_duration` u wrogów, liczba oślepionych sojuszników, czy rzucający oślepił siebie,
+  liczba zabójstw z asystą tego flasha (`assistedflash` w `player_death`, już w `events`).
+  Asystę dostaje ostatni flash asystującego, który oślepił ofiarę w tej rundzie przed śmiercią.
+- **Pomiar (2026-12-23):** 3 dema, 303 flashe, 555 oślepień. 22 oślepienia dotyczą martwych graczy (prop
+  zmienia się też u nich), więc ich nie liczymy. Wszystkie 17 asyst flashem ma pasujący flash asystującego,
+  a jeden flash dał 2 asysty, dlatego liczymy zabójstwa zamiast flagi tak/nie.
 - **Dane:** tabela `flash_blinds` liczona w parserze w pełnej rozdzielczości ticków, nie z próbki
   co 8. tick (kontrakt v2).
 - **Ograniczenia:** dwa flashe wybuchające w tym samym ticku są nie do rozdzielenia: ich oślepienia mają
-  `grenade_id` = null (w demie z BLAST 1 taki tick, 3 oślepienia). Jednostka `flash_duration` niepewna (wyżej).
+  `grenade_id` = null (w demie z BLAST 1 taki tick, 3 oślepienia). Takie flashe mają `ambiguous = true`
+  i `NULL` zamiast liczb, bo nie wiemy, kogo oślepiły. Życie gracza bierzemy z ostatniego wiersza `ticks`
+  (co 8. tick), więc śmierć tuż przed wybuchem może umknąć. Jednostka `flash_duration` niepewna (wyżej).
+- **Kod:** `services/analytics/src/analytics/flash_effects.py`, tabela `flash_effects` (wiersz na flash).
 - **Weryfikacja:** 10 flashy: kto ma biały ekran w powtórce i jak długo.
 
 ## G4. Niewykorzystane granaty przy śmierci
@@ -84,6 +92,9 @@ w powtórce.
   dlatego liczymy tick wcześniej.
 - **Ograniczenia:** nie liczymy granatów graczy, którzy przeżyli rundę (przechodzą do następnej, to nie strata).
   Wartości pieniężnej nie liczymy, bo wymagałaby cen z gry wpisanych ręcznie.
+- **Do wyjaśnienia przed kodem:** w demach FACEIT gracz bywa zabity dwa razy w jednej rundzie (4 przypadki):
+  3 razy pierwsza śmierć ma broń `world` i wypada przed `freeze_end_tick`, raz (demo `19ccd7ce`, runda 14)
+  obie są w trakcie gry i przyczyny nie znamy.
 - **Weryfikacja:** 5 śmierci: ekwipunek ofiary w powtórce.
 
 ## E1. Ekonomia rundy

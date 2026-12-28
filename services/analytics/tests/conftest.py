@@ -25,7 +25,28 @@ COLUMNS = {
         "weapon": "VARCHAR",
         "dmg_health": "INTEGER",
     },
-    "ticks": {"tick": "INTEGER", "round": "INTEGER", "steamid": "VARCHAR", "side": "VARCHAR"},
+    "ticks": {
+        "tick": "INTEGER",
+        "round": "INTEGER",
+        "steamid": "VARCHAR",
+        "side": "VARCHAR",
+        "is_alive": "BOOLEAN",
+    },
+    "flash_blinds": {
+        "grenade_id": "INTEGER",
+        "tick": "INTEGER",
+        "round": "INTEGER",
+        "steamid": "VARCHAR",
+        "flash_duration": "FLOAT",
+    },
+    "events": {
+        "tick": "INTEGER",
+        "round": "INTEGER",
+        "event_type": "VARCHAR",
+        "victim_steamid": "VARCHAR",
+        "assister_steamid": "VARCHAR",
+        "assisted_flash": "BOOLEAN",
+    },
 }
 
 WriteMatch = Callable[..., Path]
@@ -33,7 +54,7 @@ WriteMatch = Callable[..., Path]
 
 @pytest.fixture
 def write_match(tmp_path: Path) -> WriteMatch:
-    """write_match(grenades=[...], damage=[...], ticks=[...]) -> directory with three files."""
+    """write_match(grenades=[...], damage=[...], ticks=[...]) -> match directory."""
 
     def write(schema_version: str = "2", **rows: list[tuple]) -> Path:
         con = duckdb.connect()
